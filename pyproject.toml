@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "au3-diarization"
+version = "0.1.0"
+description = "Who spoke when, from one distant microphone (RSKD Labs task AU-3)"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "numpy>=1.26,<2",
+    "scipy>=1.11",
+    "requests>=2.31",
+    "speechbrain==1.0.3",
+    "huggingface-hub>=0.24,<1",
+    "torch>=2.5,<2.6",
+    "torchaudio>=2.5,<2.6",
+]
+
+[project.optional-dependencies]
+# Only needed for the data/inspection/evaluation scripts, not the product.
+data = ["pyarrow>=15,<20"]
+# VAD training only; speaker inference dependencies are required at runtime.
+train = ["pyarrow>=15,<20"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+au3 = ["static/*.html"]

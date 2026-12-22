@@ -1,0 +1,25 @@
+# One command starts everything:  docker compose up
+# Then open http://localhost:8000
+services:
+  model:
+    build: .
+    command: ["python", "-m", "au3.model_service", "--host", "0.0.0.0", "--port", "8001"]
+    mem_limit: 3g
+    expose:
+      - "8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request; health=json.load(urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=25)); assert health['ready'], health"]
+      interval: 5s
+      timeout: 30s
+      retries: 12
+      start_period: 30s
+
+  gateway:
+    build: .
+    command: ["python", "-m", "au3.gateway", "--host", "0.0.0.0", "--port", "8000", "--model-url", "http://model:8001"]
+    mem_limit: 512m
+    ports:
+      - "8000:8000"
+    depends_on:
+      model:
+        condition: service_healthy

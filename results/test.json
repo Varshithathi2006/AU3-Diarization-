@@ -1,0 +1,112 @@
+{
+  "parquet": "data\\ami\\sdm\\test\\0000.parquet",
+  "meetings": {
+    "test-meeting-1": {
+      "audio_path": "EN2002b.Array1-01.wav",
+      "duration_s": 1786.848,
+      "full_system": {
+        "missed_rate": 0.2526165389190366,
+        "false_alarm_rate": 0.019714661767913907,
+        "confusion_rate": 0.11766858815994231,
+        "der": 0.3899997888468928,
+        "missed_s": 358.90999999999883,
+        "false_alarm_s": 28.00999999999898,
+        "confusion_s": 167.18000000000086,
+        "total_ref_s": 1420.7699999999968,
+        "speaker_count_estimate": 7
+      },
+      "perfect_speech_boundaries": {
+        "missed_rate": 0.1970216854240997,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.1385305151431963,
+        "der": 0.335552200567296,
+        "missed_s": 279.9224999999975,
+        "false_alarm_s": 0.0,
+        "confusion_s": 196.81999999999857,
+        "total_ref_s": 1420.7699999999968,
+        "speaker_count_estimate": 17
+      }
+    },
+    "test-meeting-2": {
+      "audio_path": "TS3003a.Array1-01.wav",
+      "duration_s": 1505.642625,
+      "full_system": {
+        "missed_rate": 0.12717200729406186,
+        "false_alarm_rate": 0.08645616074082743,
+        "confusion_rate": 0.06231492730520102,
+        "der": 0.2759430953400903,
+        "missed_s": 108.65500000000287,
+        "false_alarm_s": 73.86762499999864,
+        "confusion_s": 53.241500000000016,
+        "total_ref_s": 854.3940000000015,
+        "speaker_count_estimate": 8
+      },
+      "perfect_speech_boundaries": {
+        "missed_rate": 0.01513353324110489,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.1122157927139002,
+        "der": 0.1273493259550051,
+        "missed_s": 12.930000000000597,
+        "false_alarm_s": 0.0,
+        "confusion_s": 95.87650000000022,
+        "total_ref_s": 854.3940000000016,
+        "speaker_count_estimate": 10
+      }
+    },
+    "test-meeting-3": {
+      "audio_path": "ES2004c.Array1-01.wav",
+      "duration_s": 2334.368,
+      "full_system": {
+        "missed_rate": 0.09633923330473686,
+        "false_alarm_rate": 0.006927010430306037,
+        "confusion_rate": 0.1811362712782776,
+        "der": 0.28440251501332053,
+        "missed_s": 170.6900000000005,
+        "false_alarm_s": 12.27299999999902,
+        "confusion_s": 320.93000000000103,
+        "total_ref_s": 1771.7599999999993,
+        "speaker_count_estimate": 4
+      },
+      "perfect_speech_boundaries": {
+        "missed_rate": 0.0521176683072187,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.20476814015442257,
+        "der": 0.2568858084616413,
+        "missed_s": 92.33999999999777,
+        "false_alarm_s": 0.0,
+        "confusion_s": 362.7999999999996,
+        "total_ref_s": 1771.7599999999993,
+        "speaker_count_estimate": 10
+      }
+    }
+  },
+  "pooled_full_system": {
+    "missed_rate": 0.1577136116220622,
+    "false_alarm_rate": 0.02820676271657108,
+    "confusion_rate": 0.1337686351411596,
+    "der": 0.3196890094797929,
+    "missed_s": 638.2550000000022,
+    "false_alarm_s": 114.15062499999664,
+    "confusion_s": 541.3515000000019,
+    "total_ref_s": 4046.9239999999977
+  },
+  "scoring": {
+    "collar_s": 0.25,
+    "score_overlap": true
+  },
+  "configuration": {
+    "window_s": 2.0,
+    "hop_s": 2.0,
+    "distance_threshold": 0.9
+  },
+  "pooled_perfect_speech_boundaries": {
+    "missed_rate": 0.0951815502342016,
+    "false_alarm_rate": 0.0,
+    "confusion_rate": 0.1619740079131703,
+    "der": 0.2571555581473719,
+    "missed_s": 385.1924999999959,
+    "false_alarm_s": 0.0,
+    "confusion_s": 655.4964999999984,
+    "total_ref_s": 4046.9239999999977
+  }
+}

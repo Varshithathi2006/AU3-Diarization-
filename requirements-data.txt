@@ -1,0 +1,3 @@
+# For scripts/download_data.py follow-ups: inspecting/evaluating on the
+# AMI parquet files. Not needed to run the product.
+pyarrow>=15,<20

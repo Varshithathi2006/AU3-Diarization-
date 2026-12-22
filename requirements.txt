@@ -1,0 +1,9 @@
+# Runtime dependencies for the product (gateway + model service).
+# PyTorch is installed as a CPU-only wheel by the Dockerfile.
+numpy>=1.26,<2
+scipy>=1.11
+requests>=2.31
+speechbrain==1.0.3
+huggingface-hub>=0.24,<1
+torch>=2.5,<2.6
+torchaudio>=2.5,<2.6

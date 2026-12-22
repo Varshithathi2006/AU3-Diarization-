@@ -1,0 +1,99 @@
+"""Audio input handling for the model service.
+
+Day 1 supports PCM WAV only (standard library ``wave`` module), which is
+what the AMI sample inputs and most recorders produce. Other formats
+should fail with a clear message rather than a crash; adding a decoder
+(e.g. soundfile/ffmpeg in the Docker image) is a later step.
+"""
+
+from __future__ import annotations
+
+import io
+import wave
+from email.parser import BytesParser
+from email.policy import default as email_policy
+
+import numpy as np
+
+MAX_DURATION_S = 180.0  # brief: upload a recording of up to three minutes
+MAX_UPLOAD_BYTES = 64 * 1024 * 1024
+
+
+class AudioError(ValueError):
+    """Bad input that should be shown to the user as-is."""
+
+
+def decode_wav_bytes(
+    data: bytes, max_duration_s: float = MAX_DURATION_S
+) -> tuple[np.ndarray, int]:
+    """Decode PCM WAV bytes to (mono float32 waveform in [-1, 1], rate)."""
+    if not data:
+        raise AudioError("The uploaded file is empty.")
+    try:
+        with wave.open(io.BytesIO(data), "rb") as wav:
+            channels = wav.getnchannels()
+            sample_width = wav.getsampwidth()
+            sample_rate = wav.getframerate()
+            n_frames = wav.getnframes()
+            raw = wav.readframes(n_frames)
+    except (wave.Error, EOFError) as exc:
+        raise AudioError(
+            "Could not read that file as a WAV recording. "
+            "Please upload a PCM .wav file (up to 3 minutes)."
+        ) from exc
+
+    if sample_rate <= 0 or channels <= 0 or n_frames == 0:
+        raise AudioError("That WAV file contains no audio samples.")
+    duration_s = n_frames / sample_rate
+    if duration_s > max_duration_s:
+        raise AudioError(
+            f"That recording is {duration_s:.0f} seconds long; "
+            f"the limit is {max_duration_s:.0f} seconds (3 minutes)."
+        )
+
+    if sample_width == 1:  # 8-bit WAV is unsigned
+        samples = (np.frombuffer(raw, dtype=np.uint8).astype(np.float32) - 128) / 128
+    elif sample_width == 2:
+        samples = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768
+    elif sample_width == 3:  # 24-bit little-endian, no native dtype
+        triplets = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 3).astype(np.int32)
+        values = triplets[:, 0] | (triplets[:, 1] << 8) | (triplets[:, 2] << 16)
+        values = np.where(values >= 2**23, values - 2**24, values)
+        samples = values.astype(np.float32) / 2**23
+    elif sample_width == 4:
+        samples = np.frombuffer(raw, dtype="<i4").astype(np.float32) / 2**31
+    else:
+        raise AudioError(f"Unsupported WAV sample width: {sample_width} bytes.")
+
+    if channels > 1:
+        usable = (samples.size // channels) * channels
+        samples = samples[:usable].reshape(-1, channels).mean(axis=1)
+    return np.ascontiguousarray(samples, dtype=np.float32), sample_rate
+
+
+def extract_multipart_file(body: bytes, content_type: str) -> tuple[str, bytes]:
+    """Pull the uploaded file out of a multipart/form-data body.
+
+    Accepts the usual browser/curl form (field name ``file``) and falls
+    back to the first part that carries a filename.
+    """
+    header = f"Content-Type: {content_type}\r\nMIME-Version: 1.0\r\n\r\n".encode()
+    try:
+        message = BytesParser(policy=email_policy).parsebytes(header + body)
+    except Exception as exc:  # malformed multipart from the client
+        raise AudioError("Could not parse the upload. Please try again.") from exc
+    fallback: tuple[str, bytes] | None = None
+    for part in message.walk():
+        if part.get_content_maintype() == "multipart":
+            continue
+        filename = part.get_filename()
+        payload = part.get_payload(decode=True)
+        if payload is None:
+            continue
+        if part.get_param("name", header="content-disposition") == "file":
+            return filename or "upload.wav", payload
+        if filename and fallback is None:
+            fallback = (filename, payload)
+    if fallback is not None:
+        return fallback
+    raise AudioError("No audio file was attached to the upload.")

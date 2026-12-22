@@ -1,0 +1,8 @@
+# Additional dependencies for training/evaluation scripts. The product
+# also uses CPU PyTorch for pretrained ECAPA speaker embeddings.
+# Install the same runtime dependencies plus the parquet tools for training.
+-r requirements.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.5.1+cpu
+torchaudio==2.5.1+cpu
+pyarrow>=15,<20

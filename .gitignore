@@ -1,0 +1,31 @@
+# Data: never commit datasets (brief ground rule). The two AMI parquet
+# files live under data/ locally; only synthetic samples/ are committed.
+data/
+*.parquet
+*.parquet.part
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Model artefacts: the exported VAD weights are small (~200 KB .npz)
+# and are committed so a fresh clone runs; training checkpoints are not.
+checkpoints/
+*.pt
+*.pth
+*.onnx
+models/*
+!models/vad_tcn.npz
+!models/vad_tcn_metrics.json
+!models/TRAINING_LOG.md
+!models/speaker_config.json
+!models/speaker_tuning.json
+
+# Local clutter
+.DS_Store
+*.log

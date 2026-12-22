@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who spoke when? — AU-3</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 760px; padding: 0 1rem; }
+  .row { display: flex; align-items: center; gap: .75rem; margin: .5rem 0; }
+  .label { width: 110px; font-weight: 600; font-size: .9rem; }
+  .track { position: relative; flex: 1; height: 28px; background: #f0f0f0; border-radius: 6px; }
+  .seg { position: absolute; top: 3px; height: 22px; border-radius: 4px; cursor: pointer; border: 0; }
+  .seg:hover { outline: 2px solid #333; }
+  #status { min-height: 1.4em; }
+  .error { color: #b00020; }
+  progress { width: 100%; }
+</style>
+</head>
+<body>
+<h1>Who spoke when?</h1>
+<p>Upload a meeting recording (WAV, up to 3 minutes). Click a coloured
+segment to hear it.</p>
+<input type="file" id="file" accept=".wav,audio/wav">
+<button id="go">Diarize</button>
+<p id="status"></p>
+<progress id="bar" value="0" max="1" hidden></progress>
+<div id="result"></div>
+<audio id="player" controls hidden></audio>
+
+<script>
+const COLOURS = ["#4e79a7", "#f28e2b", "#59a14f", "#e15759", "#b07aa1", "#76b7b2"];
+const statusEl = document.getElementById("status");
+const bar = document.getElementById("bar");
+const result = document.getElementById("result");
+const player = document.getElementById("player");
+let stopTimer = null;
+
+function showError(message) {
+  statusEl.textContent = message;
+  statusEl.className = "error";
+  bar.hidden = true;
+}
+
+function render(segments, objectUrl) {
+  result.innerHTML = "";
+  if (!segments.length) {
+    statusEl.textContent = "No speech found in that recording.";
+    return;
+  }
+  const duration = Math.max(...segments.map(s => s.end));
+  const speakers = [...new Set(segments.map(s => s.speaker))].sort();
+  player.src = objectUrl;
+  player.hidden = false;
+  for (const [i, speaker] of speakers.entries()) {
+    const row = document.createElement("div"); row.className = "row";
+    const label = document.createElement("div"); label.className = "label";
+    label.textContent = speaker;
+    const track = document.createElement("div"); track.className = "track";
+    for (const seg of segments.filter(s => s.speaker === speaker)) {
+      const el = document.createElement("button");
+      el.className = "seg";
+      el.style.left = (100 * seg.start / duration) + "%";
+      el.style.width = Math.max(0.6, 100 * (seg.end - seg.start) / duration) + "%";
+      el.style.background = COLOURS[i % COLOURS.length];
+      el.title = `${speaker} ${seg.start.toFixed(1)}s–${seg.end.toFixed(1)}s`;
+      el.onclick = () => {
+        clearTimeout(stopTimer);
+        player.currentTime = seg.start;
+        player.play();
+        stopTimer = setTimeout(() => player.pause(), (seg.end - seg.start) * 1000);
+      };
+      track.appendChild(el);
+    }
+    row.append(label, track);
+    result.appendChild(row);
+  }
+  statusEl.textContent = `Done — ${speakers.length} speaker(s), ${segments.length} segment(s).`;
+}
+
+document.getElementById("go").onclick = async () => {
+  const file = document.getElementById("file").files[0];
+  if (!file) { showError("Choose an audio file first."); return; }
+  statusEl.className = "";
+  statusEl.textContent = "Uploading…";
+  bar.hidden = false; bar.value = 0;
+  result.innerHTML = "";
+  const form = new FormData();
+  form.append("file", file);
+  let response;
+  try {
+    response = await fetch("/diarize", { method: "POST", body: form });
+  } catch {
+    showError("Could not reach the service. Is it running?");
+    return;
+  }
+  const created = await response.json().catch(() => ({}));
+  if (!response.ok) { showError(created.error || "Upload failed."); return; }
+
+  const objectUrl = URL.createObjectURL(file);
+  while (true) {
+    await new Promise(r => setTimeout(r, 500));
+    let poll, job;
+    try {
+      poll = await fetch(`/diarize/${created.job_id}`);
+      job = await poll.json().catch(() => ({}));
+    } catch {
+      showError("Connection lost while processing. Please try again.");
+      return;
+    }
+    if (!poll.ok) { showError(job.error || "Lost track of that job."); return; }
+    bar.value = job.progress ?? 0;
+    if (job.status === "done") {
+      bar.hidden = true;
+      render(job.segments, objectUrl);
+      return;
+    }
+    if (job.status === "error") { showError(job.error || "Processing failed."); return; }
+    statusEl.textContent = `Processing… ${Math.round((job.progress ?? 0) * 100)}%`;
+  }
+};
+</script>
+</body>
+</html>

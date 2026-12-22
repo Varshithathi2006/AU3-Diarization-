@@ -1,0 +1,51 @@
+{
+  "window_s": 2.0,
+  "hop_s": 2.0,
+  "distance_threshold": 0.9,
+  "per_meeting": {
+    "TS3004d": {
+      "audio_path": "TS3004d.Array1-01.wav",
+      "duration_s": 2750.8,
+      "tuning_sample_s": 360.0,
+      "reference_speaker_count": 4,
+      "full_system": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.1306471023884449,
+        "der": 0.28304943528975873,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 28.22499999999968,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 5
+      }
+    },
+    "ES2011c": {
+      "audio_path": "ES2011c.Array1-01.wav",
+      "duration_s": 1616.064,
+      "tuning_sample_s": 360.0,
+      "reference_speaker_count": 4,
+      "full_system": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.019351719213239995,
+        "confusion_rate": 0.22705285422499816,
+        "der": 0.34153697461256644,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.355000000000075,
+        "confusion_s": 62.82997499999968,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 4
+      }
+    }
+  },
+  "pooled_full_system": {
+    "missed_rate": 0.1121337869419482,
+    "false_alarm_rate": 0.01897476984720332,
+    "confusion_rate": 0.18478579615698892,
+    "der": 0.31589435294614043,
+    "missed_s": 55.2549999999996,
+    "false_alarm_s": 9.349999999999966,
+    "confusion_s": 91.05497499999936,
+    "total_ref_s": 492.7595999999998
+  }
+}
