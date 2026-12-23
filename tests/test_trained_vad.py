@@ -110,6 +110,13 @@ class TestTrainedVad(unittest.TestCase):
         probs = vad.probabilities(np.zeros(16000, dtype=np.float32), 16000)
         self.assertTrue(np.all(np.isfinite(probs)))
 
+    def test_exported_model_rejects_digital_silence(self) -> None:
+        weights_path = Path(__file__).resolve().parents[1] / "models" / "vad_tcn.npz"
+        vad = load_trained_vad(weights_path)
+        silence = np.zeros(3 * 16000, dtype=np.float32)
+        self.assertTrue(np.all(vad.probabilities(silence, 16000) == 0.0))
+        self.assertEqual(vad.segments(silence, 16000), [])
+
     def test_resamples_other_rates(self) -> None:
         vad = TrainedVad(weights=_random_weights(), metadata={})
         x = np.random.default_rng(3).normal(0, 0.1, 44100).astype(np.float32)

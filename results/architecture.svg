@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 980" width="880" height="980" role="img" aria-label="AU-3 detailed system architecture diagram">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .layer { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 14; }
+      .layer-title { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #334155; }
+      .sub-label { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #64748b; }
+      .card-client { fill: #f5f3ff; stroke: #c4b5fd; stroke-width: 1.2; rx: 8; }
+      .card-neutral { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .card-pipe { fill: #ecfdf5; stroke: #6ee7b7; stroke-width: 1.3; rx: 8; }
+      .card-title-violet { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #4c1d95; }
+      .card-sub-violet { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #6d28d9; }
+      .card-title-dark { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #1e293b; }
+      .card-sub-dark { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
+      .card-title-green { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #065f46; }
+      .card-sub-green { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #047857; }
+      .arrow { stroke: #64748b; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+      .edge-label { font: 500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
+    </style>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="880" height="980" rx="16"/>
+
+  <!-- 1. Client layer -->
+  <rect x="40" y="20" width="800" height="96" class="layer"/>
+  <text x="58" y="43" class="layer-title">Client layer · Browser (index.html)</text>
+  <rect x="58" y="54" width="240" height="48" class="card-client"/>
+  <text x="178" y="74" text-anchor="middle" class="card-title-violet">Web console</text>
+  <text x="178" y="91" text-anchor="middle" class="card-sub-violet">PCM / IEEE-float WAV upload</text>
+
+  <rect x="320" y="54" width="240" height="48" class="card-client"/>
+  <text x="440" y="74" text-anchor="middle" class="card-title-violet">Client validation</text>
+  <text x="440" y="91" text-anchor="middle" class="card-sub-violet">64 MB · 180 s RIFF header probe</text>
+
+  <rect x="582" y="54" width="240" height="48" class="card-client"/>
+  <text x="702" y="74" text-anchor="middle" class="card-title-violet">Live tracking</text>
+  <text x="702" y="91" text-anchor="middle" class="card-sub-violet">500 ms GET /diarize/{job_id} poll</text>
+
+  <!-- Arrow Client -> Gateway -->
+  <path d="M440 116 L440 144" class="arrow"/>
+  <text x="450" y="135" class="edge-label">HTTP :8000</text>
+
+  <!-- 2. Gateway layer -->
+  <rect x="40" y="146" width="800" height="96" class="layer"/>
+  <text x="58" y="169" class="layer-title">Gateway layer · 512 MiB container (gateway.py)</text>
+  <rect x="58" y="180" width="240" height="48" class="card-neutral"/>
+  <text x="178" y="200" text-anchor="middle" class="card-title-dark">Static UI</text>
+  <text x="178" y="217" text-anchor="middle" class="card-sub-dark">GET / (index.html)</text>
+
+  <rect x="320" y="180" width="240" height="48" class="card-neutral"/>
+  <text x="440" y="200" text-anchor="middle" class="card-title-dark">API proxy</text>
+  <text x="440" y="217" text-anchor="middle" class="card-sub-dark">/health · /diarize · /diarize/{id}</text>
+
+  <rect x="582" y="180" width="240" height="48" class="card-neutral"/>
+  <text x="702" y="200" text-anchor="middle" class="card-title-dark">Size guard</text>
+  <text x="702" y="217" text-anchor="middle" class="card-sub-dark">413 if &gt; 64 MB + 64 KB</text>
+
+  <!-- Arrow Gateway -> Model -->
+  <path d="M440 242 L440 270" class="arrow"/>
+  <text x="450" y="261" class="edge-label">Internal :8001</text>
+
+  <!-- 3. Model service -->
+  <rect x="40" y="272" width="800" height="568" class="layer"/>
+  <text x="58" y="295" class="layer-title">Model service · 3 GiB container · CPU-only PyTorch &amp; NumPy (model_service.py)</text>
+
+  <!-- Service controls -->
+  <rect x="58" y="308" width="240" height="48" class="card-neutral"/>
+  <text x="178" y="328" text-anchor="middle" class="card-title-dark">Job store</text>
+  <text x="178" y="345" text-anchor="middle" class="card-sub-dark">In-memory thread-safe state</text>
+
+  <rect x="320" y="308" width="240" height="48" class="card-neutral"/>
+  <text x="440" y="328" text-anchor="middle" class="card-title-dark">Async worker</text>
+  <text x="440" y="345" text-anchor="middle" class="card-sub-dark">202 Accepted · daemon thread</text>
+
+  <rect x="582" y="308" width="240" height="48" class="card-neutral"/>
+  <text x="702" y="328" text-anchor="middle" class="card-title-dark">Health check</text>
+  <text x="702" y="345" text-anchor="middle" class="card-sub-dark">Every 5 s · model versions</text>
+
+  <text x="58" y="382" class="sub-label">AI pipeline (run_pipeline)</text>
+
+  <!-- 01 Audio processing -->
+  <path d="M440 356 L440 388" class="arrow"/>
+  <rect x="260" y="390" width="360" height="52" class="card-pipe"/>
+  <text x="440" y="412" text-anchor="middle" class="card-title-green">01 · Audio processing (audio.py)</text>
+  <text x="440" y="430" text-anchor="middle" class="card-sub-green">Decode PCM/IEEE-float · frame-align check · mono · 16 kHz</text>
+
+  <!-- Split 01 -> 02A & 02B -->
+  <path d="M440 442 L440 456 L248 456 L248 470" class="arrow"/>
+  <path d="M440 442 L440 456 L632 456 L632 470" class="arrow"/>
+
+  <!-- 02A Speech detection -->
+  <rect x="88" y="472" width="320" height="54" class="card-pipe"/>
+  <text x="248" y="494" text-anchor="middle" class="card-title-green">02A · Speech detection (trained_vad.py)</text>
+  <text x="248" y="512" text-anchor="middle" class="card-sub-green">40 log-mel + CMVN · TCN (44.4k) · thr 0.60</text>
+
+  <!-- 02B Overlap detection -->
+  <rect x="472" y="472" width="320" height="54" class="card-pipe"/>
+  <text x="632" y="494" text-anchor="middle" class="card-title-green">02B · Overlap detection (overlap.py)</text>
+  <text x="632" y="512" text-anchor="middle" class="card-sub-green">40 log-mel + CMVN · 4-class TCN (0, 1, 2, 3+)</text>
+
+  <!-- Merge 02A/02B -> 03 -->
+  <path d="M248 526 L248 542 L178 542 L178 556" class="arrow"/>
+  <path d="M632 526 L632 542 L178 542 L178 556" class="arrow"/>
+
+  <!-- 03 Windowing, 04 Embedding, 05 Clustering -->
+  <rect x="58" y="558" width="240" height="54" class="card-pipe"/>
+  <text x="178" y="580" text-anchor="middle" class="card-title-green">03 · Windowing (speaker.py)</text>
+  <text x="178" y="598" text-anchor="middle" class="card-sub-green">2.0 s / 2.0 s hop · drop &gt;15% overlap</text>
+
+  <path d="M298 585 L318 585" class="arrow"/>
+
+  <rect x="320" y="558" width="240" height="54" class="card-pipe"/>
+  <text x="440" y="580" text-anchor="middle" class="card-title-green">04 · Embedding (ECAPA-TDNN)</text>
+  <text x="440" y="598" text-anchor="middle" class="card-sub-green">Batch 64 · CPU · 192-dim vectors</text>
+
+  <path d="M560 585 L580 585" class="arrow"/>
+
+  <rect x="582" y="558" width="240" height="54" class="card-pipe"/>
+  <text x="702" y="580" text-anchor="middle" class="card-title-green">05 · Clustering (SciPy)</text>
+  <text x="702" y="598" text-anchor="middle" class="card-sub-green">L2-norm · cosine avg-linkage (0.90)</text>
+
+  <!-- 05 -> 06 -->
+  <path d="M702 612 L702 630 L440 630 L440 644" class="arrow"/>
+
+  <!-- 06 Speaker attribution -->
+  <rect x="240" y="646" width="400" height="54" class="card-pipe"/>
+  <text x="440" y="668" text-anchor="middle" class="card-title-green">06 · Speaker attribution &amp; overlap sweep</text>
+  <text x="440" y="686" text-anchor="middle" class="card-sub-green">Project onto speech · ±4 s overlap tracks · overlapping_intervals()</text>
+
+  <!-- Model assets -->
+  <text x="58" y="732" class="sub-label">Model assets, loaded at startup (no dataset required)</text>
+  <rect x="58" y="744" width="180" height="72" class="card-neutral"/>
+  <text x="148" y="772" text-anchor="middle" class="card-title-dark">VAD</text>
+  <text x="148" y="792" text-anchor="middle" class="card-sub-dark">models/vad_tcn.npz</text>
+
+  <rect x="252" y="744" width="180" height="72" class="card-neutral"/>
+  <text x="342" y="772" text-anchor="middle" class="card-title-dark">Overlap</text>
+  <text x="342" y="792" text-anchor="middle" class="card-sub-dark">models/overlap_tcn.npz</text>
+
+  <rect x="446" y="744" width="180" height="72" class="card-neutral"/>
+  <text x="536" y="772" text-anchor="middle" class="card-title-dark">Speaker</text>
+  <text x="536" y="792" text-anchor="middle" class="card-sub-dark">/opt/speechbrain ECAPA</text>
+
+  <rect x="640" y="744" width="182" height="72" class="card-neutral"/>
+  <text x="731" y="772" text-anchor="middle" class="card-title-dark">Config</text>
+  <text x="731" y="792" text-anchor="middle" class="card-sub-dark">speaker_config.json</text>
+
+  <!-- Arrow Model -> Delivery -->
+  <path d="M440 840 L440 868" class="arrow"/>
+  <text x="450" y="859" class="edge-label">JSON via gateway (segments + overlaps)</text>
+
+  <!-- 4. Delivery layer -->
+  <rect x="40" y="870" width="800" height="92" class="layer"/>
+  <text x="58" y="893" class="layer-title">Delivery layer · In the browser</text>
+  <rect x="58" y="904" width="240" height="44" class="card-client"/>
+  <text x="178" y="931" text-anchor="middle" class="card-title-violet">Speaker + Overlap timeline</text>
+
+  <rect x="320" y="904" width="240" height="44" class="card-client"/>
+  <text x="440" y="931" text-anchor="middle" class="card-title-violet">Click-to-play &amp; playhead</text>
+
+  <rect x="582" y="904" width="240" height="44" class="card-client"/>
+  <text x="702" y="931" text-anchor="middle" class="card-title-violet">Download JSON export</text>
+</svg>

@@ -112,6 +112,13 @@ class TrainedVad:
         x = _resample_to_16k(waveform, sample_rate)
         if x.size == 0:
             return np.empty(0, dtype=np.float32)
+        if not np.any(x):
+            frame_count = max(
+                1,
+                1 + (x.size - self.feature_config.window_samples)
+                // self.feature_config.hop_samples,
+            )
+            return np.zeros(frame_count, dtype=np.float32)
         features = log_mel(x, self.feature_config.sample_rate, self.feature_config)
         logits = self.logits_from_features(features)
         return (1.0 / (1.0 + np.exp(-logits))).astype(np.float32)

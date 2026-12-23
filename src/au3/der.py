@@ -184,10 +184,13 @@ def diarization_error_rate(
     hypothesis: Iterable[SegmentLike],
     collar: float = 0.25,
     score_overlap: bool = True,
+    overlap_only: bool = False,
 ) -> DerResult:
     """Score ``hypothesis`` against ``reference``; see module docstring."""
     if not math.isfinite(collar) or collar < 0:
         raise ValueError("collar must be a finite number >= 0")
+    if overlap_only and not score_overlap:
+        raise ValueError("overlap_only cannot be combined with score_overlap=False")
     ref = [_coerce(s) for s in reference]
     hyp = [_coerce(s) for s in hypothesis]
 
@@ -247,6 +250,8 @@ def diarization_error_rate(
         ref_speakers = frozenset(ref_counts)
         if not score_overlap and len(ref_speakers) > 1:
             continue
+        if overlap_only and len(ref_speakers) < 2:
+            continue
         hyp_speakers = frozenset(hyp_counts)
         intervals.append((duration, ref_speakers, hyp_speakers))
         total_ref += len(ref_speakers) * duration
@@ -282,4 +287,106 @@ def diarization_error_rate(
         collar_s=collar,
         score_overlap=score_overlap,
         mapping=mapping,
+    )
+
+
+def overlap_detection_metrics(
+    reference: Iterable[SegmentLike],
+    hypothesis: Iterable[SegmentLike],
+    collar: float = 0.25,
+) -> dict[str, float]:
+    """Measure overlap-region precision/recall by duration outside collars."""
+    if not math.isfinite(collar) or collar < 0:
+        raise ValueError("collar must be a finite number >= 0")
+    ref = [_coerce(segment) for segment in reference]
+    hyp = [_coerce(segment) for segment in hypothesis]
+    ref_boundaries = [time for segment in ref for time in (segment.start, segment.end)]
+    points = {0.0}
+    for segment in ref + hyp:
+        points.update((segment.start, segment.end))
+    if collar > 0:
+        for boundary in ref_boundaries:
+            points.add(max(0.0, boundary - collar))
+            points.add(boundary + collar)
+
+    events: dict[float, list[tuple[bool, str, int]]] = {}
+    for is_ref, segments in ((True, ref), (False, hyp)):
+        for segment in segments:
+            events.setdefault(segment.start, []).append((is_ref, segment.speaker, 1))
+            events.setdefault(segment.end, []).append((is_ref, segment.speaker, -1))
+    collars: list[list[float]] = []
+    if collar > 0:
+        for start, end in sorted(
+            (max(0.0, boundary - collar), boundary + collar)
+            for boundary in ref_boundaries
+        ):
+            if collars and start <= collars[-1][1]:
+                collars[-1][1] = max(collars[-1][1], end)
+            else:
+                collars.append([start, end])
+
+    ref_counts: dict[str, int] = {}
+    hyp_counts: dict[str, int] = {}
+    collar_index = 0
+    true_positive = false_positive = false_negative = 0.0
+    ordered = sorted(points)
+    for start, end in zip(ordered, ordered[1:]):
+        for is_ref, speaker, delta in events.get(start, ()):
+            counts = ref_counts if is_ref else hyp_counts
+            counts[speaker] = counts.get(speaker, 0) + delta
+            if counts[speaker] <= 0:
+                del counts[speaker]
+        duration = end - start
+        if duration <= 1e-12:
+            continue
+        midpoint = (start + end) / 2
+        while collar_index < len(collars) and collars[collar_index][1] <= midpoint:
+            collar_index += 1
+        if (
+            collar_index < len(collars)
+            and collars[collar_index][0] <= midpoint < collars[collar_index][1]
+        ):
+            continue
+        ref_overlap = len(ref_counts) >= 2
+        hyp_overlap = bool(hyp_counts)
+        if ref_overlap and hyp_overlap:
+            true_positive += duration
+        elif hyp_overlap:
+            false_positive += duration
+        elif ref_overlap:
+            false_negative += duration
+
+    precision = (
+        true_positive / (true_positive + false_positive)
+        if true_positive + false_positive
+        else 0.0
+    )
+    recall = (
+        true_positive / (true_positive + false_negative)
+        if true_positive + false_negative
+        else 0.0
+    )
+    f1 = (
+        2 * precision * recall / (precision + recall)
+        if precision + recall
+        else 0.0
+    )
+    return {
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "true_positive_s": true_positive,
+        "false_positive_s": false_positive,
+        "false_negative_s": false_negative,
+    }
+
+
+def speech_activity_error_rate(
+    reference: Iterable[SegmentLike],
+    hypothesis: Iterable[SegmentLike],
+    collar: float = 0.25,
+) -> DerResult:
+    """Score references already collapsed to one speech label."""
+    return diarization_error_rate(
+        reference, hypothesis, collar=collar, score_overlap=True
     )

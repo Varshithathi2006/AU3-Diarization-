@@ -1,0 +1,73 @@
+{
+  "dataset": "diarizers-community/ami sdm validation",
+  "configuration": {
+    "offset_db": [
+      5.0
+    ],
+    "noise_percentile": 10.0,
+    "frame_ms": 30.0,
+    "hop_ms": 10.0,
+    "min_speech_s": 0.2,
+    "min_silence_s": 0.3,
+    "pad_s": 0.05,
+    "scored_meetings": 2,
+    "limit_seconds": null
+  },
+  "scoring": {
+    "metric": "(missed_s + false_alarm_s) / total_ref_s_after_collar",
+    "reference": "all reference turns collapsed to one speech label",
+    "collars_s": [
+      0.0,
+      0.25
+    ],
+    "score_overlap": true
+  },
+  "per_meeting": {
+    "5.0": {
+      "TS3004d.Array1-01.wav": {
+        "missed_s": 185.82000000000275,
+        "false_alarm_s": 133.0900000000471,
+        "total_ref_s_after_collar": 1269.870000000004,
+        "missed_rate": 0.1463299392851254,
+        "false_alarm_rate": 0.1048060037642016,
+        "vad_error_rate": 0.251135943049327
+      },
+      "ES2011c.Array1-01.wav": {
+        "missed_s": 110.40000000001807,
+        "false_alarm_s": 130.59399999999863,
+        "total_ref_s_after_collar": 1092.7900000000006,
+        "missed_rate": 0.10102581465791048,
+        "false_alarm_rate": 0.11950511992239914,
+        "vad_error_rate": 0.22053093458030962
+      }
+    }
+  },
+  "pooled": {
+    "5.0": {
+      "0.0": {
+        "meetings_scored": 2,
+        "offset_db": 5.0,
+        "collar_s": 0.0,
+        "score_overlap": true,
+        "missed_s": 373.37,
+        "false_alarm_s": 357.794,
+        "total_ref_s_after_collar": 3120.75,
+        "missed_rate": 0.1196,
+        "false_alarm_rate": 0.1147,
+        "vad_error_rate": 0.2343
+      },
+      "0.25": {
+        "meetings_scored": 2,
+        "offset_db": 5.0,
+        "collar_s": 0.25,
+        "score_overlap": true,
+        "missed_s": 296.22,
+        "false_alarm_s": 263.684,
+        "total_ref_s_after_collar": 2362.66,
+        "missed_rate": 0.1254,
+        "false_alarm_rate": 0.1116,
+        "vad_error_rate": 0.237
+      }
+    }
+  }
+}

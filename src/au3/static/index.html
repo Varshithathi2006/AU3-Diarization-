@@ -332,6 +332,9 @@
     .speaker-label-id { margin: 0; color: var(--subtle); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 9px; }
     .timeline-track { position: relative; height: 28px; border-radius: 7px; background: #f5f6fa; }
     .track-gridline { position: absolute; top: 0; bottom: 0; z-index: 0; width: 1px; background: #e7eaf1; pointer-events: none; }
+    .track-playhead { position: absolute; top: -2px; bottom: -2px; left: 0; z-index: 6; width: 2px; background: #192334; border-radius: 1px; pointer-events: none; opacity: 0; transition: opacity .12s ease; }
+    .track-playhead.is-visible { opacity: .85; }
+    .results-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .timeline-segment {
       position: absolute;
       top: 4px;
@@ -346,6 +349,16 @@
     }
     .timeline-segment:hover { z-index: 4; opacity: 1; filter: brightness(.94); }
     .timeline-segment.is-playing { z-index: 3; border: 2px solid #192334; opacity: 1; box-shadow: 0 0 0 2px #fff; }
+    .timeline-segment.is-overlap {
+      background: repeating-linear-gradient(
+        -45deg,
+        #d97706,
+        #d97706 5px,
+        #f59e0b 5px,
+        #f59e0b 10px
+      );
+      border-color: rgba(180, 83, 9, .35);
+    }
     .timeline-segment:focus-visible { z-index: 5; }
     .timeline-empty { margin: 8px 0 0; padding: 22px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); text-align: center; }
 
@@ -519,7 +532,10 @@
           <h2 id="resultsTitle">Analysis results</h2>
           <p id="resultsSubtitle">Speaker turns detected in your recording.</p>
         </div>
-        <button class="button button-secondary" type="button" id="newRecording">New recording</button>
+        <div class="results-actions">
+          <button class="button button-secondary" type="button" id="downloadJson" hidden>Download JSON</button>
+          <button class="button button-secondary" type="button" id="newRecording">New recording</button>
+        </div>
       </div>
 
       <div class="summary-grid" aria-label="Recording summary">
@@ -634,6 +650,8 @@
     let backendReady = false;
     let clipEnd = null;
     let segmentButtons = [];
+    let trackPlayheads = [];
+    let lastResultPayload = null;
 
     function formatTime(seconds) {
       const safe = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
@@ -698,6 +716,9 @@
       audioUrl = null;
       clipEnd = null;
       segmentButtons = [];
+      trackPlayheads = [];
+      lastResultPayload = null;
+      $("#downloadJson").hidden = true;
       $("#playToggle").disabled = true;
       $("#seekBar").disabled = true;
       $("#seekBar").value = "0";
@@ -722,6 +743,50 @@
     function rejectFile(message) {
       clearSelection();
       setMessage(message, "error");
+    }
+
+    async function parseWavHeaderDuration(file) {
+      const headerSlice = file.slice(0, Math.min(file.size, 65536));
+      const buffer = await headerSlice.arrayBuffer();
+      if (buffer.byteLength < 12) return null;
+      const view = new DataView(buffer);
+      const tag = (offset) => String.fromCharCode(
+        view.getUint8(offset),
+        view.getUint8(offset + 1),
+        view.getUint8(offset + 2),
+        view.getUint8(offset + 3)
+      );
+      if (tag(0) !== "RIFF" || tag(8) !== "WAVE") return null;
+
+      let offset = 12;
+      let audioFormat = 0;
+      let channels = 0;
+      let sampleRate = 0;
+      let bitsPerSample = 0;
+      let dataBytes = null;
+
+      while (offset + 8 <= buffer.byteLength) {
+        const chunkId = tag(offset);
+        const chunkSize = view.getUint32(offset + 4, true);
+        const payload = offset + 8;
+        if (chunkId === "fmt " && payload + 16 <= buffer.byteLength) {
+          audioFormat = view.getUint16(payload, true);
+          channels = view.getUint16(payload + 2, true);
+          sampleRate = view.getUint32(payload + 4, true);
+          bitsPerSample = view.getUint16(payload + 14, true);
+        } else if (chunkId === "data") {
+          dataBytes = Math.min(chunkSize, Math.max(0, file.size - payload));
+          break;
+        }
+        if (payload + chunkSize > buffer.byteLength) break;
+        offset = payload + chunkSize + (chunkSize & 1);
+      }
+
+      if ((audioFormat === 1 || audioFormat === 3) && channels > 0 && sampleRate > 0 && bitsPerSample > 0 && dataBytes !== null) {
+        const bytesPerSecond = sampleRate * channels * (bitsPerSample / 8);
+        if (bytesPerSecond > 0) return dataBytes / bytesPerSecond;
+      }
+      return null;
     }
 
     function readAudioDuration(url) {
@@ -764,9 +829,12 @@
 
       const version = selectionVersion;
       const candidateUrl = URL.createObjectURL(file);
-      let duration;
+      let duration = null;
       try {
-        duration = await readAudioDuration(candidateUrl);
+        duration = await parseWavHeaderDuration(file);
+        if (!Number.isFinite(duration) || duration <= 0) {
+          duration = await readAudioDuration(candidateUrl);
+        }
       } catch {
         URL.revokeObjectURL(candidateUrl);
         if (version === selectionVersion) {
@@ -813,12 +881,13 @@
       return 60;
     }
 
-    function renderTimeline(speakers, segments, duration, colorBySpeaker, displayBySpeaker) {
+    function renderTimeline(speakers, segments, duration, colorBySpeaker, displayBySpeaker, overlaps = []) {
       const ruler = $("#timeRuler");
       const rows = $("#timelineRows");
       ruler.replaceChildren();
       rows.replaceChildren();
       segmentButtons = [];
+      trackPlayheads = [];
 
       const interval = niceTickInterval(duration);
       const ticks = [];
@@ -873,11 +942,61 @@
           segmentButtons.push({ button, segment });
         }
 
+        const playhead = createElement("span", "track-playhead");
+        playhead.setAttribute("aria-hidden", "true");
+        track.append(playhead);
+        trackPlayheads.push(playhead);
+
         row.append(label, track);
         rows.append(row);
       }
-      $("#timelineEmpty").hidden = segments.length > 0;
-      $("#timelineScroll").hidden = segments.length === 0;
+
+      if (overlaps.length > 0) {
+        const row = createElement("div", "timeline-row");
+        const label = createElement("div", "speaker-label");
+        const swatch = createElement("span", "speaker-swatch");
+        swatch.style.backgroundColor = "#d97706";
+        swatch.setAttribute("aria-hidden", "true");
+        const copy = createElement("div", "speaker-label-copy");
+        copy.append(
+          createElement("p", "speaker-label-name", "Overlap"),
+          createElement("p", "speaker-label-id", "2+ speakers")
+        );
+        label.append(swatch, copy);
+
+        const track = createElement("div", "timeline-track");
+        track.setAttribute("role", "group");
+        track.setAttribute("aria-label", "Overlapping speech segments");
+        for (const tick of ticks) {
+          const line = createElement("span", "track-gridline");
+          line.style.left = `${Math.min(100, 100 * tick / duration)}%`;
+          track.append(line);
+        }
+        for (const [overlapIndex, region] of overlaps.entries()) {
+          const start = Math.max(0, Math.min(duration, region.start));
+          const end = Math.max(start, Math.min(duration, region.end));
+          const button = createElement("button", "timeline-segment is-overlap");
+          button.type = "button";
+          button.style.left = `${100 * start / duration}%`;
+          button.style.width = `${100 * (end - start) / duration}%`;
+          button.style.zIndex = String(overlapIndex + 1);
+          button.title = `Overlapping speech (${region.speaker_count}+ speakers), ${formatTime(region.start)} to ${formatTime(region.end)}. Play segment.`;
+          button.setAttribute("aria-label", `Play overlapping speech segment from ${formatTime(region.start)} to ${formatTime(region.end)}`);
+          button.addEventListener("click", () => playSegment(region));
+          track.append(button);
+          segmentButtons.push({ button, segment: region });
+        }
+        const playhead = createElement("span", "track-playhead");
+        playhead.setAttribute("aria-hidden", "true");
+        track.append(playhead);
+        trackPlayheads.push(playhead);
+        row.append(label, track);
+        rows.append(row);
+      }
+
+      const hasContent = segments.length > 0 || overlaps.length > 0;
+      $("#timelineEmpty").hidden = hasContent;
+      $("#timelineScroll").hidden = !hasContent;
     }
 
     function renderSpeakerList(speakers, segments, colorBySpeaker, displayBySpeaker) {
@@ -905,7 +1024,7 @@
       }
     }
 
-    function renderResults(segments, elapsedSeconds) {
+    function renderResults(segments, elapsedSeconds, rawOverlaps = []) {
       if (!Array.isArray(segments)) {
         throw new Error("The service returned an invalid segment list.");
       }
@@ -918,6 +1037,15 @@
         }
         return { speaker, start, end };
       });
+      const overlaps = Array.isArray(rawOverlaps)
+        ? rawOverlaps
+            .map((region) => ({
+              start: Number(region.start),
+              end: Number(region.end),
+              speaker_count: Math.max(2, Number(region.speaker_count) || 2),
+            }))
+            .filter((region) => Number.isFinite(region.start) && Number.isFinite(region.end) && region.start >= 0 && region.end > region.start)
+        : [];
 
       const speakers = [...new Set(normalized.map((segment) => segment.speaker))]
         .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
@@ -931,11 +1059,22 @@
       $("#summarySegments").textContent = String(normalized.length);
       $("#summaryProcessing").textContent = `${elapsedSeconds.toFixed(1)} s`;
       $("#timelineDuration").textContent = formatTime(selectedDuration);
+      const overlapNote = overlaps.length
+        ? ` (${overlaps.length} overlap region${overlaps.length === 1 ? "" : "s"} detected)`
+        : "";
       $("#resultsSubtitle").textContent = normalized.length
-        ? `${normalized.length} speech segment${normalized.length === 1 ? "" : "s"} across ${speakers.length} detected speaker${speakers.length === 1 ? "" : "s"}.`
+        ? `${normalized.length} speech segment${normalized.length === 1 ? "" : "s"} across ${speakers.length} detected speaker${speakers.length === 1 ? "" : "s"}${overlapNote}.`
         : "The recording was processed, but no speech segments were detected.";
 
-      renderTimeline(speakers, normalized, selectedDuration, colorBySpeaker, displayBySpeaker);
+      lastResultPayload = {
+        file: selectedFile ? selectedFile.name : "recording.wav",
+        duration_s: Number(selectedDuration.toFixed(3)),
+        segments: normalized,
+        overlaps,
+      };
+      $("#downloadJson").hidden = false;
+
+      renderTimeline(speakers, normalized, selectedDuration, colorBySpeaker, displayBySpeaker, overlaps);
       renderSpeakerList(speakers, normalized, colorBySpeaker, displayBySpeaker);
       results.hidden = false;
       $("#playToggle").disabled = false;
@@ -977,6 +1116,12 @@
       for (const entry of segmentButtons) {
         const active = now >= entry.segment.start && now < entry.segment.end;
         entry.button.classList.toggle("is-playing", isPlaying && active);
+      }
+      const pct = selectedDuration > 0 ? Math.max(0, Math.min(100, (100 * now) / selectedDuration)) : 0;
+      const showPlayhead = isPlaying || now > 0;
+      for (const playhead of trackPlayheads) {
+        playhead.style.left = `${pct}%`;
+        playhead.classList.toggle("is-visible", showPlayhead);
       }
     }
 
@@ -1032,7 +1177,7 @@
 
           if (job.status === "done") {
             const elapsedSeconds = (performance.now() - startedAt) / 1000;
-            renderResults(job.segments, elapsedSeconds);
+            renderResults(job.segments, elapsedSeconds, job.overlaps || []);
             $("#processingState").hidden = true;
             setMessage("Analysis complete. Select a timeline segment to listen.", "success");
             return;
@@ -1065,6 +1210,18 @@
       clearSelection();
       setMessage("Choose a WAV recording to begin.");
       browseButton.focus();
+    });
+    $("#downloadJson").addEventListener("click", () => {
+      if (!lastResultPayload) return;
+      const blob = new Blob([JSON.stringify(lastResultPayload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${lastResultPayload.file.replace(/\.wav$/i, "")}_diarization.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
     });
     analyzeButton.addEventListener("click", analyzeRecording);
     $("#playToggle").addEventListener("click", togglePlayback);

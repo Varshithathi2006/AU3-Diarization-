@@ -195,7 +195,7 @@
     "missed_rate": 0.063,
     "false_alarm_rate": 0.0342,
     "vad_error_rate": 0.0972,
-    "ref_union_speech_s": 2362.7
+    "total_ref_s_after_collar": 2362.7
   },
   "tune_scores_at_chosen_config": {
     "per_meeting": {
@@ -204,21 +204,21 @@
         "false_alarm_rate": 0.0418,
         "vad_error_rate": 0.1039,
         "hypothesis_segments": 384,
-        "ref_union_speech_s": 1269.9
+        "total_ref_s_after_collar": 1269.9
       },
       "ES2011c": {
         "missed_rate": 0.0642,
         "false_alarm_rate": 0.0254,
         "vad_error_rate": 0.0895,
         "hypothesis_segments": 190,
-        "ref_union_speech_s": 1092.8
+        "total_ref_s_after_collar": 1092.8
       }
     },
     "pooled": {
       "missed_rate": 0.063,
       "false_alarm_rate": 0.0342,
       "vad_error_rate": 0.0972,
-      "ref_union_speech_s": 2362.7
+      "total_ref_s_after_collar": 2362.7
     }
   },
   "threshold_sweep_top5": [
@@ -230,7 +230,7 @@
       "missed_rate": 0.063,
       "false_alarm_rate": 0.0342,
       "vad_error_rate": 0.0972,
-      "ref_union_speech_s": 2362.7
+      "total_ref_s_after_collar": 2362.7
     },
     {
       "threshold": 0.55,
@@ -240,7 +240,7 @@
       "missed_rate": 0.0589,
       "false_alarm_rate": 0.0386,
       "vad_error_rate": 0.0974,
-      "ref_union_speech_s": 2362.7
+      "total_ref_s_after_collar": 2362.7
     },
     {
       "threshold": 0.65,
@@ -250,7 +250,7 @@
       "missed_rate": 0.0664,
       "false_alarm_rate": 0.0311,
       "vad_error_rate": 0.0975,
-      "ref_union_speech_s": 2362.7
+      "total_ref_s_after_collar": 2362.7
     },
     {
       "threshold": 0.5,
@@ -260,7 +260,7 @@
       "missed_rate": 0.0546,
       "false_alarm_rate": 0.0431,
       "vad_error_rate": 0.0977,
-      "ref_union_speech_s": 2362.7
+      "total_ref_s_after_collar": 2362.7
     },
     {
       "threshold": 0.6,
@@ -270,11 +270,10 @@
       "missed_rate": 0.063,
       "false_alarm_rate": 0.0354,
       "vad_error_rate": 0.0984,
-      "ref_union_speech_s": 2362.7
+      "total_ref_s_after_collar": 2362.7
     }
   ],
   "scoring": "union-speech reference, collar 0.25s, overlap scored",
-  "energy_baseline_pooled_tune_error": 0.237,
   "numpy_vs_torch_max_logit_diff": 3.337860107421875e-06,
   "wall_seconds": 727.0
 }

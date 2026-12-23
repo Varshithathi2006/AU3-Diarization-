@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import gc
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -41,6 +42,8 @@ TUNE_MEETINGS = ("TS3004d", "ES2011c")
 WINDOW_GRID = (1.0, 1.5, 2.0)
 DISTANCE_GRID = (0.8, 0.85, 0.9, 0.925, 0.95, 0.975)
 TUNE_CLIP_S = 180.0
+ORACLE_SPEAKER = "ORACLE_SPEECH"
+DER_COLLAR_S = 0.25
 
 
 def reference_from_row(row: dict) -> list[Segment]:
@@ -50,6 +53,272 @@ def reference_from_row(row: dict) -> list[Segment]:
             row["timestamps_start"], row["timestamps_end"], row["speakers"]
         )
     ]
+
+
+def oracle_speech_regions(reference: list[Segment]) -> list[Segment]:
+    """Merge reference turns into speaker-agnostic binary speech regions."""
+    intervals = sorted((segment.start, segment.end) for segment in reference)
+    merged: list[tuple[float, float]] = []
+    for start, end in intervals:
+        if merged and start <= merged[-1][1]:
+            previous_start, previous_end = merged[-1]
+            merged[-1] = (previous_start, max(previous_end, end))
+        else:
+            merged.append((start, end))
+    return [
+        Segment(ORACLE_SPEAKER, start, end) for start, end in merged
+    ]
+
+
+def _collar_intervals(
+    reference: list[Segment], collar_s: float
+) -> list[tuple[float, float]]:
+    if not math.isfinite(collar_s) or collar_s < 0:
+        raise ValueError("collar must be a finite number >= 0")
+    intervals = sorted(
+        (
+            max(0.0, boundary - collar_s),
+            boundary + collar_s,
+        )
+        for segment in reference
+        for boundary in (segment.start, segment.end)
+    )
+    merged: list[list[float]] = []
+    for start, end in intervals:
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return [(start, end) for start, end in merged]
+
+
+def reference_duration_metrics(
+    reference: list[Segment], collar_s: float = DER_COLLAR_S
+) -> dict[str, float]:
+    """Measure raw annotation, binary union, overlap, and collared speaker-time."""
+    events: dict[float, list[tuple[str, int]]] = {}
+    points = {0.0}
+    for segment in reference:
+        points.update((segment.start, segment.end))
+        events.setdefault(segment.start, []).append((segment.speaker, 1))
+        events.setdefault(segment.end, []).append((segment.speaker, -1))
+
+    collars = _collar_intervals(reference, collar_s)
+    points.update(time for interval in collars for time in interval)
+    active_counts: dict[str, int] = {}
+    collar_index = 0
+    union_s = unique_speaker_time_s = overlapping_speaker_time_s = 0.0
+    collar_adjusted_speaker_time_s = 0.0
+    ordered = sorted(points)
+    for start, end in zip(ordered, ordered[1:]):
+        for speaker, delta in events.get(start, ()):
+            active_counts[speaker] = active_counts.get(speaker, 0) + delta
+            if active_counts[speaker] <= 0:
+                del active_counts[speaker]
+        duration = end - start
+        if duration <= 1e-12 or not active_counts:
+            continue
+        active_speaker_count = len(active_counts)
+        union_s += duration
+        unique_speaker_time_s += active_speaker_count * duration
+        overlapping_speaker_time_s += max(0, active_speaker_count - 1) * duration
+
+        midpoint = (start + end) / 2
+        while (
+            collar_index < len(collars)
+            and collars[collar_index][1] <= midpoint
+        ):
+            collar_index += 1
+        in_collar = (
+            collar_index < len(collars)
+            and collars[collar_index][0] <= midpoint < collars[collar_index][1]
+        )
+        if not in_collar:
+            collar_adjusted_speaker_time_s += active_speaker_count * duration
+
+    raw_annotated_speaker_time_s = sum(segment.duration for segment in reference)
+    duplicate_overlap = raw_annotated_speaker_time_s - unique_speaker_time_s
+    same_speaker_duplicate_overlap_s = max(
+        0.0, duplicate_overlap
+    )
+    reconciliation_error_s = (
+        raw_annotated_speaker_time_s
+        - union_s
+        - overlapping_speaker_time_s
+        - same_speaker_duplicate_overlap_s
+    )
+    if abs(same_speaker_duplicate_overlap_s) <= 1e-9:
+        same_speaker_duplicate_overlap_s = 0.0
+    if abs(reconciliation_error_s) <= 1e-9:
+        reconciliation_error_s = 0.0
+    return {
+        "raw_annotated_speaker_time_s": raw_annotated_speaker_time_s,
+        "union_speech_duration_s": union_s,
+        "unique_speaker_time_s": unique_speaker_time_s,
+        "overlapping_speaker_time_s": overlapping_speaker_time_s,
+        "same_speaker_duplicate_overlap_s": same_speaker_duplicate_overlap_s,
+        "speaker_time_reconciliation_error_s": reconciliation_error_s,
+        "collar_adjusted_total_ref_s": collar_adjusted_speaker_time_s,
+    }
+
+
+def binary_activity_metrics(
+    reference: list[Segment], oracle_regions: list[Segment]
+) -> dict[str, float]:
+    """Compare original labels and oracle regions as exact binary activity."""
+    events: dict[float, list[tuple[bool, str, int]]] = {}
+    points = {0.0}
+    for is_reference, segments in ((True, reference), (False, oracle_regions)):
+        for segment in segments:
+            points.update((segment.start, segment.end))
+            events.setdefault(segment.start, []).append(
+                (is_reference, segment.speaker, 1)
+            )
+            events.setdefault(segment.end, []).append(
+                (is_reference, segment.speaker, -1)
+            )
+
+    reference_counts: dict[str, int] = {}
+    oracle_counts: dict[str, int] = {}
+    reference_speech_s = oracle_speech_s = coverage_s = 0.0
+    missed_s = false_alarm_s = 0.0
+    ordered = sorted(points)
+    for start, end in zip(ordered, ordered[1:]):
+        for is_reference, speaker, delta in events.get(start, ()):
+            counts = reference_counts if is_reference else oracle_counts
+            counts[speaker] = counts.get(speaker, 0) + delta
+            if counts[speaker] <= 0:
+                del counts[speaker]
+        duration = end - start
+        if duration <= 1e-12:
+            continue
+        reference_active = bool(reference_counts)
+        oracle_active = bool(oracle_counts)
+        if reference_active:
+            reference_speech_s += duration
+        if oracle_active:
+            oracle_speech_s += duration
+        if reference_active and oracle_active:
+            coverage_s += duration
+        elif reference_active:
+            missed_s += duration
+        elif oracle_active:
+            false_alarm_s += duration
+    return {
+        "reference_speech_duration_s": reference_speech_s,
+        "oracle_speech_duration_s": oracle_speech_s,
+        "oracle_speech_coverage_s": coverage_s,
+        "speech_activity_missed_s": missed_s,
+        "speech_activity_false_alarm_s": false_alarm_s,
+    }
+
+
+def oracle_duration_diagnostics(
+    reference: list[Segment],
+    oracle_regions: list[Segment],
+    *,
+    collar_s: float = DER_COLLAR_S,
+) -> dict[str, float | int | None]:
+    """Compute reference durations and independent binary-activity coverage."""
+    duration_metrics = reference_duration_metrics(reference, collar_s)
+    activity_metrics = binary_activity_metrics(reference, oracle_regions)
+    reference_speech_s = activity_metrics["reference_speech_duration_s"]
+    return {
+        **duration_metrics,
+        **activity_metrics,
+        "oracle_speech_coverage_rate": (
+            activity_metrics["oracle_speech_coverage_s"] / reference_speech_s
+            if reference_speech_s
+            else None
+        ),
+        "oracle_speech_region_count": len(oracle_regions),
+        "collar_s": collar_s,
+    }
+
+
+def _missed_speaker_time_by_overlap(
+    reference: list[Segment],
+    hypothesis: list[Segment],
+    collar_s: float,
+) -> tuple[float, float]:
+    """Split DER missed speaker-time using the scorer's collar and overlap policy."""
+    events: dict[float, list[tuple[bool, str, int]]] = {}
+    points = {0.0}
+    for is_reference, segments in ((True, reference), (False, hypothesis)):
+        for segment in segments:
+            points.update((segment.start, segment.end))
+            events.setdefault(segment.start, []).append(
+                (is_reference, segment.speaker, 1)
+            )
+            events.setdefault(segment.end, []).append(
+                (is_reference, segment.speaker, -1)
+            )
+
+    collars = _collar_intervals(reference, collar_s)
+    points.update(time for interval in collars for time in interval)
+
+    reference_counts: dict[str, int] = {}
+    hypothesis_counts: dict[str, int] = {}
+    collar_index = 0
+    missed_non_overlap = 0.0
+    missed_overlap = 0.0
+    ordered = sorted(points)
+    for start, end in zip(ordered, ordered[1:]):
+        for is_reference, speaker, delta in events.get(start, ()):
+            counts = reference_counts if is_reference else hypothesis_counts
+            counts[speaker] = counts.get(speaker, 0) + delta
+            if counts[speaker] <= 0:
+                del counts[speaker]
+        duration = end - start
+        if duration <= 1e-12:
+            continue
+        midpoint = (start + end) / 2
+        while collar_index < len(collars) and collars[collar_index][1] <= midpoint:
+            collar_index += 1
+        if (
+            collar_index < len(collars)
+            and collars[collar_index][0] <= midpoint < collars[collar_index][1]
+        ):
+            continue
+        reference_count = len(reference_counts)
+        if reference_count == 0:
+            continue
+        missed = max(0, reference_count - len(hypothesis_counts)) * duration
+        if reference_count > 1:
+            missed_overlap += missed
+        else:
+            missed_non_overlap += missed
+    return missed_non_overlap, missed_overlap
+
+
+def oracle_diagnostics(
+    reference: list[Segment],
+    oracle_regions: list[Segment],
+    hypothesis: list[Segment],
+    *,
+    collar_s: float = DER_COLLAR_S,
+) -> dict[str, float | int | None]:
+    """Return binary-activity diagnostics alongside, not instead of, official DER."""
+    diagnostics = oracle_duration_diagnostics(
+        reference, oracle_regions, collar_s=collar_s
+    )
+    missed_non_overlap, missed_overlap = _missed_speaker_time_by_overlap(
+        reference, hypothesis, collar_s
+    )
+    result = diarization_error_rate(
+        reference, hypothesis, collar=collar_s, score_overlap=True
+    )
+    return {
+        **diagnostics,
+        "missed_speaker_time_non_overlap_s": missed_non_overlap,
+        "missed_speaker_time_overlap_s": missed_overlap,
+        "missed_speaker_time_total_s": missed_non_overlap + missed_overlap,
+        "der_missed_s": result.missed_s,
+        "der_false_alarm_s": result.false_alarm_s,
+        "speaker_confusion_s": result.confusion_s,
+        "collar_s": collar_s,
+        "score_overlap": True,
+    }
 
 
 def tune_ranges(duration_s: float) -> list[tuple[float, float]]:
@@ -101,10 +370,57 @@ def pool(results: dict[str, dict]) -> dict[str, float]:
     }
 
 
+def pool_oracle_diagnostics(
+    per_meeting: dict[str, dict],
+) -> dict[str, float | int | bool]:
+    fields = (
+        "raw_annotated_speaker_time_s",
+        "union_speech_duration_s",
+        "unique_speaker_time_s",
+        "overlapping_speaker_time_s",
+        "same_speaker_duplicate_overlap_s",
+        "speaker_time_reconciliation_error_s",
+        "collar_adjusted_total_ref_s",
+        "reference_speech_duration_s",
+        "oracle_speech_duration_s",
+        "oracle_speech_coverage_s",
+        "oracle_speech_region_count",
+        "speech_activity_missed_s",
+        "speech_activity_false_alarm_s",
+        "missed_speaker_time_non_overlap_s",
+        "missed_speaker_time_overlap_s",
+        "missed_speaker_time_total_s",
+        "der_missed_s",
+        "der_false_alarm_s",
+        "speaker_confusion_s",
+    )
+    pooled = {
+        field: sum(
+            entry["oracle_diagnostics"][field]
+            for entry in per_meeting.values()
+        )
+        for field in fields
+    }
+    pooled["oracle_speech_coverage_rate"] = (
+        pooled["oracle_speech_coverage_s"]
+        / pooled["reference_speech_duration_s"]
+        if pooled["reference_speech_duration_s"]
+        else 0.0
+    )
+    pooled["collar_s"] = DER_COLLAR_S
+    pooled["score_overlap"] = True
+    return pooled
+
+
 def score(
     reference: list[Segment], hypothesis: list[Segment]
 ) -> dict[str, float | int]:
-    result = diarization_error_rate(reference, hypothesis, collar=0.25)
+    result = diarization_error_rate(
+        reference,
+        hypothesis,
+        collar=DER_COLLAR_S,
+        score_overlap=True,
+    )
     return {
         **rates(result),
         "missed_s": result.missed_s,
@@ -178,12 +494,17 @@ def evaluate(
             "full_system": full_score,
         }
         if include_oracle:
+            oracle_regions = oracle_speech_regions(reference)
             oracle = diarize(
-                waveform, sample_rate, reference, embedder=embedder,
+                waveform, sample_rate, oracle_regions, embedder=embedder,
                 window_s=window_s, hop_s=hop_s,
                 distance_threshold=distance_threshold,
             )
-            meeting_result["perfect_speech_boundaries"] = score(reference, oracle)
+            oracle_score = score(reference, oracle)
+            meeting_result["perfect_speech_boundaries"] = oracle_score
+            meeting_result["oracle_diagnostics"] = oracle_diagnostics(
+                reference, oracle_regions, oracle
+            )
         per_meeting[name] = meeting_result
         print(
             f"{name}: full DER={full_score['der']:.3f}, "
@@ -200,7 +521,7 @@ def evaluate(
         "parquet": str(parquet),
         "meetings": per_meeting,
         "pooled_full_system": pool(full_results),
-        "scoring": {"collar_s": 0.25, "score_overlap": True},
+        "scoring": {"collar_s": DER_COLLAR_S, "score_overlap": True},
         "configuration": {
             "window_s": window_s,
             "hop_s": hop_s,
@@ -213,6 +534,9 @@ def evaluate(
             for name, entry in per_meeting.items()
         }
         output["pooled_perfect_speech_boundaries"] = pool(oracle_results)
+        output["pooled_oracle_diagnostics"] = pool_oracle_diagnostics(
+            per_meeting
+        )
     return output
 
 

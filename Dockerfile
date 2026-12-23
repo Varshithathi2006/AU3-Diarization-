@@ -10,8 +10,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ src/
 COPY samples/ samples/
-# VAD and frozen validation-tuned speaker settings used by the service.
+# VAD, overlap detector, and frozen validation-tuned speaker settings.
 COPY models/vad_tcn.npz models/
+COPY models/overlap_tcn.npz models/
 COPY models/speaker_config.json models/
 ENV PYTHONPATH=/app/src PYTHONUNBUFFERED=1
 ENV AU3_SPEAKER_MODEL_DIR=/opt/speechbrain/spkrec-ecapa-voxceleb

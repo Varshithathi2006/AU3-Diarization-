@@ -29,8 +29,20 @@ from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import __version__
-from .audio import MAX_UPLOAD_BYTES, AudioError, decode_wav_bytes, extract_multipart_file
+from .audio import (
+    MAX_UPLOAD_BYTES,
+    MAX_UPLOAD_REQUEST_BYTES,
+    AudioError,
+    decode_wav_bytes,
+    extract_multipart_file,
+)
 from .speaker import ECAPAEmbedder, MODEL_VERSION, diarize, speaker_settings
+from .overlap import (
+    OverlapDetector,
+    OverlapRegion,
+    load_overlap_detector,
+    overlapping_intervals,
+)
 from .trained_vad import TrainedVad, load_trained_vad
 from .types import Segment
 from .vad import energy_vad
@@ -43,6 +55,12 @@ class Detector:
         self.mode = os.environ.get("AU3_VAD", "auto").lower()
         self.trained: TrainedVad | None = None
         self.embedder = ECAPAEmbedder()
+        self.overlap_detector: OverlapDetector | None = None
+        self.overlap_load_error: str | None = None
+        try:
+            self.overlap_detector = load_overlap_detector()
+        except Exception as exc:
+            self.overlap_load_error = f"{type(exc).__name__}: {exc}"
         (
             self.speaker_window_s,
             self.speaker_hop_s,
@@ -68,7 +86,12 @@ class Detector:
             importlib.util.find_spec(module) is not None
             for module in ("scipy", "torch", "torchaudio")
         )
-        return vad_ready and speaker_ready and self.embedder.ensure_ready()
+        return (
+            vad_ready
+            and self.overlap_detector is not None
+            and speaker_ready
+            and self.embedder.ensure_ready()
+        )
 
     @property
     def using_trained(self) -> bool:
@@ -84,6 +107,15 @@ class Detector:
             )
         return energy_vad(waveform, sample_rate)
 
+    def detect_overlaps(
+        self, waveform, sample_rate: int
+    ) -> list[OverlapRegion]:
+        if self.overlap_detector is None:
+            raise RuntimeError(
+                f"overlap detector unavailable: {self.overlap_load_error}"
+            )
+        return self.overlap_detector.regions(waveform, sample_rate)
+
     def health_models(self) -> dict[str, object]:
         models: dict[str, object] = {
             "speech_detector": (
@@ -98,6 +130,12 @@ class Detector:
             ),
             "speaker_embedding_loaded": self.embedder._classifier is not None,
             "clustering": "average-linkage-cosine-v1",
+            "overlap_detector": (
+                self.overlap_detector.version
+                if self.overlap_detector is not None
+                else "unavailable"
+            ),
+            "overlap_detector_ready": self.overlap_detector is not None,
             "speaker_window_s": self.speaker_window_s,
             "speaker_hop_s": self.speaker_hop_s,
             "speaker_distance_threshold": self.distance_threshold,
@@ -106,6 +144,10 @@ class Detector:
             models["speech_detector_threshold"] = self.trained.threshold
         if self.load_error and not self.using_trained:
             models["speech_detector_fallback_reason"] = self.load_error
+        if self.overlap_detector is not None:
+            models["overlap_threshold"] = self.overlap_detector.threshold
+        if self.overlap_load_error:
+            models["overlap_detector_error"] = self.overlap_load_error
         if self.embedder.dependency_error:
             models["speaker_embedding_error"] = self.embedder.dependency_error
         if self.embedder.load_error:
@@ -131,6 +173,7 @@ class Job:
     status: str = "queued"  # queued | running | done | error
     progress: float = 0.0
     segments: list[dict[str, object]] = field(default_factory=list)
+    overlaps: list[dict[str, object]] = field(default_factory=list)
     error: str | None = None
 
     def as_dict(self) -> dict[str, object]:
@@ -141,6 +184,7 @@ class Job:
         }
         if self.status == "done":
             body["segments"] = self.segments
+            body["overlaps"] = self.overlaps
         if self.error:
             body["error"] = self.error
         return body
@@ -171,6 +215,8 @@ def run_pipeline(job: Job, audio_bytes: bytes) -> None:
         job.progress = 0.4
         detector = get_detector()
         speech = detector.detect(waveform, sample_rate)
+        job.progress = 0.55
+        overlaps = detector.detect_overlaps(waveform, sample_rate)
         job.progress = 0.65
 
         def update_embedding_progress(completed: int, total: int) -> None:
@@ -185,11 +231,20 @@ def run_pipeline(job: Job, audio_bytes: bytes) -> None:
             hop_s=detector.speaker_hop_s,
             distance_threshold=detector.distance_threshold,
             progress=update_embedding_progress,
+            overlap_regions=overlaps,
         )
         job.progress = 0.95
         job.segments = [
             {"speaker": s.speaker, "start": round(s.start, 3), "end": round(s.end, 3)}
             for s in speakers
+        ]
+        job.overlaps = [
+            {
+                "start": round(region.start, 3),
+                "end": round(region.end, 3),
+                "speaker_count": region.speaker_count,
+            }
+            for region in overlapping_intervals(speakers)
         ]
         job.progress = 1.0
         job.status = "done"
@@ -243,7 +298,7 @@ def make_handler(store: JobStore) -> type[BaseHTTPRequestHandler]:
             if length <= 0:
                 self._send_json(400, {"error": "No audio file was uploaded."})
                 return
-            if length > MAX_UPLOAD_BYTES:
+            if length > MAX_UPLOAD_REQUEST_BYTES:
                 self._send_json(413, {"error": "That file is too large (limit 64 MB)."})
                 return
             body = self.rfile.read(length)
@@ -253,6 +308,11 @@ def make_handler(store: JobStore) -> type[BaseHTTPRequestHandler]:
                     _, audio_bytes = extract_multipart_file(body, content_type)
                 else:  # raw audio bytes, e.g. curl --data-binary @file.wav
                     audio_bytes = body
+                if len(audio_bytes) > MAX_UPLOAD_BYTES:
+                    self._send_json(
+                        413, {"error": "That file is too large (limit 64 MB)."}
+                    )
+                    return
                 # Validate up front so bad input fails fast and clearly,
                 # instead of as an asynchronous job error.
                 decode_wav_bytes(audio_bytes)

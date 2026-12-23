@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 210" width="920" height="210" role="img" aria-label="Validation speech detector comparison between Energy Baseline and Trained TCN VAD">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1; }
+      .title { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0f172a; }
+      .sub { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
+      .label { font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #1e293b; }
+      .val { font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0f172a; }
+      .axis { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #64748b; }
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="210" rx="12"/>
+  <text x="24" y="32" class="title">Validation Speech Detection Error (TS3004d + ES2011c · Speaker-Disjoint)</text>
+  <text x="24" y="51" class="sub">Trained 44,401-parameter TCN VAD reduces speech-activity error by 59% relative to the 5.0 dB energy baseline.</text>
+
+  <rect x="24" y="68" width="12" height="12" rx="2" fill="#ef4444"/>
+  <text x="42" y="78" class="sub">Missed Speech</text>
+  <rect x="148" y="68" width="12" height="12" rx="2" fill="#f59e0b"/>
+  <text x="166" y="78" class="sub">False Alarm</text>
+
+  <!-- Scale: 1% = 20px, x=240..840 (30%) -->
+  <line x1="240" y1="94" x2="240" y2="170" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="236" y="188" class="axis">0%</text>
+  <text x="434" y="188" class="axis">10%</text>
+  <text x="634" y="188" class="axis">20%</text>
+  <text x="834" y="188" class="axis">30%</text>
+
+  <!-- Energy baseline: 23.7% -->
+  <text x="24" y="118" class="label">Energy Baseline (5.0 dB)</text>
+  <rect x="240" y="102" width="474" height="24" fill="#94a3b8" rx="4"/>
+  <text x="724" y="119" class="val">23.7% total error</text>
+
+  <!-- Trained TCN VAD: 6.30% missed + 3.42% false alarm = 9.72% -->
+  <text x="24" y="156" class="label">Trained TCN VAD (44.4k)</text>
+  <rect x="240" y="140" width="126" height="24" fill="#ef4444" rx="3"/>
+  <rect x="366" y="140" width="68" height="24" fill="#f59e0b" rx="3"/>
+  <text x="444" y="157" class="val">9.72% (6.30% missed + 3.42% false alarm)</text>
+</svg>

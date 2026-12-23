@@ -1,0 +1,2541 @@
+{
+  "data_split": "validation",
+  "validation_meetings": [
+    "TS3004d",
+    "ES2011c"
+  ],
+  "tuning_sample_seconds_per_meeting": 360.0,
+  "speaker_model": "speechbrain/spkrec-ecapa-voxceleb@0f99f2d0ebe8",
+  "scoring": {
+    "collar_s": 0.25,
+    "score_overlap": true
+  },
+  "baseline_config": {
+    "window_s": 2.0,
+    "hop_s": 2.0,
+    "distance_threshold": 0.9,
+    "per_meeting": {
+      "TS3004d": {
+        "audio_path": "TS3004d.Array1-01.wav",
+        "duration_s": 2750.8,
+        "tuning_sample_s": 360.0,
+        "reference_speaker_count": 4,
+        "full_system": {
+          "missed_rate": 0.13391038696537658,
+          "false_alarm_rate": 0.018491945935937254,
+          "confusion_rate": 0.1306471023884449,
+          "der": 0.28304943528975873,
+          "missed_s": 28.930000000000007,
+          "false_alarm_s": 3.994999999999891,
+          "confusion_s": 28.22499999999968,
+          "total_ref_s": 216.04000000000036,
+          "speaker_count_estimate": 5
+        }
+      },
+      "ES2011c": {
+        "audio_path": "ES2011c.Array1-01.wav",
+        "duration_s": 1616.064,
+        "tuning_sample_s": 360.0,
+        "reference_speaker_count": 4,
+        "full_system": {
+          "missed_rate": 0.09513240117432825,
+          "false_alarm_rate": 0.019351719213239995,
+          "confusion_rate": 0.22705285422499816,
+          "der": 0.34153697461256644,
+          "missed_s": 26.32499999999959,
+          "false_alarm_s": 5.355000000000075,
+          "confusion_s": 62.82997499999968,
+          "total_ref_s": 276.71959999999945,
+          "speaker_count_estimate": 4
+        }
+      }
+    },
+    "pooled_full_system": {
+      "missed_rate": 0.1121337869419482,
+      "false_alarm_rate": 0.01897476984720332,
+      "confusion_rate": 0.18478579615698892,
+      "der": 0.31589435294614043,
+      "missed_s": 55.2549999999996,
+      "false_alarm_s": 9.349999999999966,
+      "confusion_s": 91.05497499999936,
+      "total_ref_s": 492.7595999999998
+    }
+  },
+  "tested_configuration_grid": {
+    "window_s": 2.0,
+    "hop_s": 2.0,
+    "minimum_speech_region_s": [
+      0.0,
+      0.5
+    ],
+    "linkage_methods": [
+      "average",
+      "complete"
+    ],
+    "distance_thresholds": [
+      0.85,
+      0.9,
+      0.925
+    ],
+    "speech_sources": [
+      "trained_vad",
+      "oracle_union"
+    ]
+  },
+  "selection_rule": "Among trained-VAD configurations, minimize the sum of absolute speaker-count errors on validation, then pooled DER.",
+  "recommended_validation_configuration": {
+    "speech_source": "trained_vad",
+    "minimum_speech_region_s": 0.5,
+    "linkage_method": "average",
+    "distance_threshold": 0.9,
+    "meeting_speaker_count_estimates": {
+      "TS3004d": 5,
+      "ES2011c": 4
+    },
+    "sum_absolute_speaker_count_error": 1,
+    "pooled_der": {
+      "missed_s": 55.2549999999996,
+      "false_alarm_s": 8.994999999999948,
+      "confusion_s": 91.05497499999936,
+      "total_ref_s": 492.7595999999998,
+      "missed_rate": 0.1121337869419482,
+      "false_alarm_rate": 0.018254337409154386,
+      "confusion_rate": 0.18478579615698892,
+      "der": 0.3151739205080915
+    },
+    "overlap_diagnostics": {
+      "missed_speaker_time_non_overlap_s": 13.474999999999682,
+      "missed_speaker_time_overlap_s": 41.779999999999916,
+      "speaker_confusion_non_overlap_s": 84.93497499999924,
+      "speaker_confusion_overlap_s": 6.120000000000118
+    }
+  },
+  "per_meeting_results": [
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 10,
+      "der": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.13581975560081272,
+        "der": 0.28822208850212655,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 29.34249999999963,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 10
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 4.059999999999945,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 25.754999999999768,
+        "speaker_confusion_overlap_s": 3.5874999999998636
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 13,
+        "windows_intersecting_multiple_reference_speakers": 90,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 5,
+      "der": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.1306471023884449,
+        "der": 0.28304943528975873,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 28.22499999999968,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 5
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 4.059999999999945,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 26.884999999999764,
+        "speaker_confusion_overlap_s": 1.3399999999999181
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 13,
+        "windows_intersecting_multiple_reference_speakers": 90,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 4,
+      "der": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.2322486576559893,
+        "der": 0.3846509905573031,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 50.17500000000001,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 4
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 4.059999999999945,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 48.65500000000014,
+        "speaker_confusion_overlap_s": 1.5199999999998681
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 13,
+        "windows_intersecting_multiple_reference_speakers": 90,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 35,
+      "der": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.6536868172560633,
+        "der": 0.806089150157377,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 141.22250000000014,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 35
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 4.059999999999945,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 124.40499999999997,
+        "speaker_confusion_overlap_s": 16.817500000000166
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 13,
+        "windows_intersecting_multiple_reference_speakers": 90,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 25,
+      "der": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.5338941862617997,
+        "der": 0.6862965191631135,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 115.3424999999994,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 25
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 4.059999999999945,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 100.09499999999952,
+        "speaker_confusion_overlap_s": 15.247499999999889
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 13,
+        "windows_intersecting_multiple_reference_speakers": 90,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 21,
+      "der": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.41832531012775237,
+        "der": 0.5707276430290662,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 90.37499999999977,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 21
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 4.059999999999945,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 76.23749999999995,
+        "speaker_confusion_overlap_s": 14.137499999999818
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 13,
+        "windows_intersecting_multiple_reference_speakers": 90,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 10,
+      "der": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.13581975560081272,
+        "der": 0.28822208850212655,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 29.34249999999963,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 10
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 4.059999999999945,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 25.754999999999768,
+        "speaker_confusion_overlap_s": 3.5874999999998636
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 13,
+        "windows_intersecting_multiple_reference_speakers": 90,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 5,
+      "der": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.1306471023884449,
+        "der": 0.28304943528975873,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 28.22499999999968,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 5
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 4.059999999999945,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 26.884999999999764,
+        "speaker_confusion_overlap_s": 1.3399999999999181
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 13,
+        "windows_intersecting_multiple_reference_speakers": 90,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 4,
+      "der": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.2322486576559893,
+        "der": 0.3846509905573031,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 50.17500000000001,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 4
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 4.059999999999945,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 48.65500000000014,
+        "speaker_confusion_overlap_s": 1.5199999999998681
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 13,
+        "windows_intersecting_multiple_reference_speakers": 90,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 35,
+      "der": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.6536868172560633,
+        "der": 0.806089150157377,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 141.22250000000014,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 35
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 4.059999999999945,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 124.40499999999997,
+        "speaker_confusion_overlap_s": 16.817500000000166
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 13,
+        "windows_intersecting_multiple_reference_speakers": 90,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 25,
+      "der": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.5338941862617997,
+        "der": 0.6862965191631135,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 115.3424999999994,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 25
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 4.059999999999945,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 100.09499999999952,
+        "speaker_confusion_overlap_s": 15.247499999999889
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 13,
+        "windows_intersecting_multiple_reference_speakers": 90,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 21,
+      "der": {
+        "missed_rate": 0.13391038696537658,
+        "false_alarm_rate": 0.018491945935937254,
+        "confusion_rate": 0.41832531012775237,
+        "der": 0.5707276430290662,
+        "missed_s": 28.930000000000007,
+        "false_alarm_s": 3.994999999999891,
+        "confusion_s": 90.37499999999977,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 21
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 4.059999999999945,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 76.23749999999995,
+        "speaker_confusion_overlap_s": 14.137499999999818
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 13,
+        "windows_intersecting_multiple_reference_speakers": 90,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 12,
+      "der": {
+        "missed_rate": 0.11511757082021858,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.04804665802628791,
+        "der": 0.16316422884650647,
+        "missed_s": 24.87000000000006,
+        "false_alarm_s": 0.0,
+        "confusion_s": 10.379999999999256,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 12
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 9.129999999999313,
+        "speaker_confusion_overlap_s": 1.2499999999999432
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 171,
+        "shorter_than_window_s_count": 37,
+        "windows_intersecting_multiple_reference_speakers": 72,
+        "windows_intersecting_simultaneous_reference_overlap": 72
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 8,
+      "der": {
+        "missed_rate": 0.11511757082021858,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.13344750972042052,
+        "der": 0.2485650805406391,
+        "missed_s": 24.87000000000006,
+        "false_alarm_s": 0.0,
+        "confusion_s": 28.8299999999997,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 8
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 26.619999999999834,
+        "speaker_confusion_overlap_s": 2.209999999999866
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 171,
+        "shorter_than_window_s_count": 37,
+        "windows_intersecting_multiple_reference_speakers": 72,
+        "windows_intersecting_simultaneous_reference_overlap": 72
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 6,
+      "der": {
+        "missed_rate": 0.11511757082021858,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.24675985928531688,
+        "der": 0.3618774301055354,
+        "missed_s": 24.87000000000006,
+        "false_alarm_s": 0.0,
+        "confusion_s": 53.309999999999945,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 6
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 51.30000000000007,
+        "speaker_confusion_overlap_s": 2.009999999999877
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 171,
+        "shorter_than_window_s_count": 37,
+        "windows_intersecting_multiple_reference_speakers": 72,
+        "windows_intersecting_simultaneous_reference_overlap": 72
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 39,
+      "der": {
+        "missed_rate": 0.11511757082021858,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.575773004999069,
+        "der": 0.6908905758192876,
+        "missed_s": 24.87000000000006,
+        "false_alarm_s": 0.0,
+        "confusion_s": 124.38999999999908,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 39
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 105.20999999999901,
+        "speaker_confusion_overlap_s": 19.180000000000064
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 171,
+        "shorter_than_window_s_count": 37,
+        "windows_intersecting_multiple_reference_speakers": 72,
+        "windows_intersecting_simultaneous_reference_overlap": 72
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 26,
+      "der": {
+        "missed_rate": 0.11511757082021858,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.5456859840770139,
+        "der": 0.6608035548972325,
+        "missed_s": 24.87000000000006,
+        "false_alarm_s": 0.0,
+        "confusion_s": 117.88999999999828,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 26
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 100.67999999999836,
+        "speaker_confusion_overlap_s": 17.209999999999923
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 171,
+        "shorter_than_window_s_count": 37,
+        "windows_intersecting_multiple_reference_speakers": 72,
+        "windows_intersecting_simultaneous_reference_overlap": 72
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 24,
+      "der": {
+        "missed_rate": 0.11511757082021858,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.53379003888168,
+        "der": 0.6489076097018985,
+        "missed_s": 24.87000000000006,
+        "false_alarm_s": 0.0,
+        "confusion_s": 115.31999999999834,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 24
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 98.10999999999842,
+        "speaker_confusion_overlap_s": 17.209999999999923
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 171,
+        "shorter_than_window_s_count": 37,
+        "windows_intersecting_multiple_reference_speakers": 72,
+        "windows_intersecting_simultaneous_reference_overlap": 72
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 3.0699999999999363,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 9,
+      "der": {
+        "missed_rate": 0.11511757082021858,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.13386409924087933,
+        "der": 0.2489816700610979,
+        "missed_s": 24.87000000000006,
+        "false_alarm_s": 0.0,
+        "confusion_s": 28.919999999999618,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 9
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 26.709999999999752,
+        "speaker_confusion_overlap_s": 2.209999999999866
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 162,
+        "shorter_than_window_s_count": 28,
+        "windows_intersecting_multiple_reference_speakers": 71,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 3.0699999999999363,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 8,
+      "der": {
+        "missed_rate": 0.11511757082021858,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.13386409924087933,
+        "der": 0.2489816700610979,
+        "missed_s": 24.87000000000006,
+        "false_alarm_s": 0.0,
+        "confusion_s": 28.919999999999618,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 8
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 26.709999999999752,
+        "speaker_confusion_overlap_s": 2.209999999999866
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 162,
+        "shorter_than_window_s_count": 28,
+        "windows_intersecting_multiple_reference_speakers": 71,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 3.0699999999999363,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 6,
+      "der": {
+        "missed_rate": 0.11511757082021858,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.24333456767265252,
+        "der": 0.35845213849287105,
+        "missed_s": 24.87000000000006,
+        "false_alarm_s": 0.0,
+        "confusion_s": 52.569999999999936,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 6
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 50.56000000000006,
+        "speaker_confusion_overlap_s": 2.009999999999877
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 162,
+        "shorter_than_window_s_count": 28,
+        "windows_intersecting_multiple_reference_speakers": 71,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 3.0699999999999363,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 37,
+      "der": {
+        "missed_rate": 0.11511757082021858,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.5943575263839976,
+        "der": 0.7094750972042162,
+        "missed_s": 24.87000000000006,
+        "false_alarm_s": 0.0,
+        "confusion_s": 128.40499999999906,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 37
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 109.224999999999,
+        "speaker_confusion_overlap_s": 19.180000000000064
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 162,
+        "shorter_than_window_s_count": 28,
+        "windows_intersecting_multiple_reference_speakers": 71,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 3.0699999999999363,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 25,
+      "der": {
+        "missed_rate": 0.11511757082021858,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.5642705054619426,
+        "der": 0.6793880762821611,
+        "missed_s": 24.87000000000006,
+        "false_alarm_s": 0.0,
+        "confusion_s": 121.90499999999827,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 25
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 104.69499999999834,
+        "speaker_confusion_overlap_s": 17.209999999999923
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 162,
+        "shorter_than_window_s_count": 28,
+        "windows_intersecting_multiple_reference_speakers": 71,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "TS3004d",
+      "audio_path": "TS3004d.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 3.0699999999999363,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 25,
+      "der": {
+        "missed_rate": 0.11511757082021858,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.5642705054619426,
+        "der": 0.6793880762821611,
+        "missed_s": 24.87000000000006,
+        "false_alarm_s": 0.0,
+        "confusion_s": 121.90499999999827,
+        "total_ref_s": 216.04000000000036,
+        "speaker_count_estimate": 25
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 24.87000000000006,
+        "speaker_confusion_non_overlap_s": 104.69499999999834,
+        "speaker_confusion_overlap_s": 17.209999999999923
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 162,
+        "shorter_than_window_s_count": 28,
+        "windows_intersecting_multiple_reference_speakers": 71,
+        "windows_intersecting_simultaneous_reference_overlap": 71
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 7,
+      "der": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.019351719213239995,
+        "confusion_rate": 0.14615851208226793,
+        "der": 0.26064263246983616,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.355000000000075,
+        "confusion_s": 40.44492500000027,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 7
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 9.414999999999736,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 36.584949999999964,
+        "speaker_confusion_overlap_s": 3.859975000000304
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 169,
+        "shorter_than_window_s_count": 11,
+        "windows_intersecting_multiple_reference_speakers": 43,
+        "windows_intersecting_simultaneous_reference_overlap": 41
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 4,
+      "der": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.019351719213239995,
+        "confusion_rate": 0.22705285422499816,
+        "der": 0.34153697461256644,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.355000000000075,
+        "confusion_s": 62.82997499999968,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 4
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 9.414999999999736,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 58.04997499999948,
+        "speaker_confusion_overlap_s": 4.7800000000002
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 169,
+        "shorter_than_window_s_count": 11,
+        "windows_intersecting_multiple_reference_speakers": 43,
+        "windows_intersecting_simultaneous_reference_overlap": 41
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 3,
+      "der": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.019351719213239995,
+        "confusion_rate": 0.33512823088787375,
+        "der": 0.44961235127544197,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.355000000000075,
+        "confusion_s": 92.73654999999988,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 3
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 9.414999999999736,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 85.22654999999966,
+        "speaker_confusion_overlap_s": 7.510000000000218
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 169,
+        "shorter_than_window_s_count": 11,
+        "windows_intersecting_multiple_reference_speakers": 43,
+        "windows_intersecting_simultaneous_reference_overlap": 41
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 16,
+      "der": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.019351719213239995,
+        "confusion_rate": 0.14797433936736148,
+        "der": 0.2624584597549297,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.355000000000075,
+        "confusion_s": 40.94740000000044,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 16
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 9.414999999999736,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 34.15739999999997,
+        "speaker_confusion_overlap_s": 6.790000000000475
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 169,
+        "shorter_than_window_s_count": 11,
+        "windows_intersecting_multiple_reference_speakers": 43,
+        "windows_intersecting_simultaneous_reference_overlap": 41
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 13,
+      "der": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.019351719213239995,
+        "confusion_rate": 0.13433246145195504,
+        "der": 0.2488165818395233,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.355000000000075,
+        "confusion_s": 37.172425000000345,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 13
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 9.414999999999736,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 31.982425000000006,
+        "speaker_confusion_overlap_s": 5.190000000000339
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 169,
+        "shorter_than_window_s_count": 11,
+        "windows_intersecting_multiple_reference_speakers": 43,
+        "windows_intersecting_simultaneous_reference_overlap": 41
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 12,
+      "der": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.019351719213239995,
+        "confusion_rate": 0.12254571053152837,
+        "der": 0.2370298309190966,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.355000000000075,
+        "confusion_s": 33.91080000000025,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 12
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 9.414999999999736,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 29.82079999999982,
+        "speaker_confusion_overlap_s": 4.09000000000043
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 169,
+        "shorter_than_window_s_count": 11,
+        "windows_intersecting_multiple_reference_speakers": 43,
+        "windows_intersecting_simultaneous_reference_overlap": 41
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.3550000000000182,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 7,
+      "der": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.018068832131876697,
+        "confusion_rate": 0.14615851208226793,
+        "der": 0.2593597453884729,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.000000000000057,
+        "confusion_s": 40.44492500000027,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 7
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 9.414999999999736,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 36.584949999999964,
+        "speaker_confusion_overlap_s": 3.859975000000304
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 168,
+        "shorter_than_window_s_count": 10,
+        "windows_intersecting_multiple_reference_speakers": 43,
+        "windows_intersecting_simultaneous_reference_overlap": 41
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.3550000000000182,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 4,
+      "der": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.018068832131876697,
+        "confusion_rate": 0.22705285422499816,
+        "der": 0.3402540875312031,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.000000000000057,
+        "confusion_s": 62.82997499999968,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 4
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 9.414999999999736,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 58.04997499999948,
+        "speaker_confusion_overlap_s": 4.7800000000002
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 168,
+        "shorter_than_window_s_count": 10,
+        "windows_intersecting_multiple_reference_speakers": 43,
+        "windows_intersecting_simultaneous_reference_overlap": 41
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.3550000000000182,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 3,
+      "der": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.018068832131876697,
+        "confusion_rate": 0.33512823088787375,
+        "der": 0.4483294641940787,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.000000000000057,
+        "confusion_s": 92.73654999999988,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 3
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 9.414999999999736,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 85.22654999999966,
+        "speaker_confusion_overlap_s": 7.510000000000218
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 168,
+        "shorter_than_window_s_count": 10,
+        "windows_intersecting_multiple_reference_speakers": 43,
+        "windows_intersecting_simultaneous_reference_overlap": 41
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.3550000000000182,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 16,
+      "der": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.018068832131876697,
+        "confusion_rate": 0.14797433936736148,
+        "der": 0.26117557267356645,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.000000000000057,
+        "confusion_s": 40.94740000000044,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 16
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 9.414999999999736,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 34.15739999999997,
+        "speaker_confusion_overlap_s": 6.790000000000475
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 168,
+        "shorter_than_window_s_count": 10,
+        "windows_intersecting_multiple_reference_speakers": 43,
+        "windows_intersecting_simultaneous_reference_overlap": 41
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.3550000000000182,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 13,
+      "der": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.018068832131876697,
+        "confusion_rate": 0.13433246145195504,
+        "der": 0.24753369475816,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.000000000000057,
+        "confusion_s": 37.172425000000345,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 13
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 9.414999999999736,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 31.982425000000006,
+        "speaker_confusion_overlap_s": 5.190000000000339
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 168,
+        "shorter_than_window_s_count": 10,
+        "windows_intersecting_multiple_reference_speakers": 43,
+        "windows_intersecting_simultaneous_reference_overlap": 41
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.3550000000000182,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 12,
+      "der": {
+        "missed_rate": 0.09513240117432825,
+        "false_alarm_rate": 0.018068832131876697,
+        "confusion_rate": 0.12254571053152837,
+        "der": 0.2357469438377333,
+        "missed_s": 26.32499999999959,
+        "false_alarm_s": 5.000000000000057,
+        "confusion_s": 33.91080000000025,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 12
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 9.414999999999736,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 29.82079999999982,
+        "speaker_confusion_overlap_s": 4.09000000000043
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 168,
+        "shorter_than_window_s_count": 10,
+        "windows_intersecting_multiple_reference_speakers": 43,
+        "windows_intersecting_simultaneous_reference_overlap": 41
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 9,
+      "der": {
+        "missed_rate": 0.06110879027000577,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.16845021097168336,
+        "der": 0.22955900124168913,
+        "missed_s": 16.909999999999854,
+        "false_alarm_s": 0.0,
+        "confusion_s": 46.61347499999974,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 9
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 43.83347499999982,
+        "speaker_confusion_overlap_s": 2.779999999999916
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 167,
+        "shorter_than_window_s_count": 6,
+        "windows_intersecting_multiple_reference_speakers": 46,
+        "windows_intersecting_simultaneous_reference_overlap": 44
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 2,
+      "der": {
+        "missed_rate": 0.06110879027000577,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.2250294160587101,
+        "der": 0.2861382063287159,
+        "missed_s": 16.909999999999854,
+        "false_alarm_s": 0.0,
+        "confusion_s": 62.27004999999971,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 2
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 58.930024999999574,
+        "speaker_confusion_overlap_s": 3.3400250000001392
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 167,
+        "shorter_than_window_s_count": 6,
+        "windows_intersecting_multiple_reference_speakers": 46,
+        "windows_intersecting_simultaneous_reference_overlap": 44
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 1,
+      "der": {
+        "missed_rate": 0.06110879027000577,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.35007133574925686,
+        "der": 0.4111801260192626,
+        "missed_s": 16.909999999999854,
+        "false_alarm_s": 0.0,
+        "confusion_s": 96.87159999999986,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 1
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 89.36159999999964,
+        "speaker_confusion_overlap_s": 7.510000000000218
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 167,
+        "shorter_than_window_s_count": 6,
+        "windows_intersecting_multiple_reference_speakers": 46,
+        "windows_intersecting_simultaneous_reference_overlap": 44
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 20,
+      "der": {
+        "missed_rate": 0.06110879027000577,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.28513845784686065,
+        "der": 0.3462472481168664,
+        "missed_s": 16.909999999999854,
+        "false_alarm_s": 0.0,
+        "confusion_s": 78.90339999999998,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 20
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 72.77347499999982,
+        "speaker_confusion_overlap_s": 6.129925000000156
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 167,
+        "shorter_than_window_s_count": 6,
+        "windows_intersecting_multiple_reference_speakers": 46,
+        "windows_intersecting_simultaneous_reference_overlap": 44
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 16,
+      "der": {
+        "missed_rate": 0.06110879027000577,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.28513845784686065,
+        "der": 0.3462472481168664,
+        "missed_s": 16.909999999999854,
+        "false_alarm_s": 0.0,
+        "confusion_s": 78.90339999999998,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 16
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 72.77347499999982,
+        "speaker_confusion_overlap_s": 6.129925000000156
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 167,
+        "shorter_than_window_s_count": 6,
+        "windows_intersecting_multiple_reference_speakers": 46,
+        "windows_intersecting_simultaneous_reference_overlap": 44
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "discarded_speech_region_duration_s": 0.0,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 14,
+      "der": {
+        "missed_rate": 0.06110879027000577,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.2064182479303948,
+        "der": 0.2675270382004005,
+        "missed_s": 16.909999999999854,
+        "false_alarm_s": 0.0,
+        "confusion_s": 57.119974999999556,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 14
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 51.300049999999345,
+        "speaker_confusion_overlap_s": 5.819925000000211
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 167,
+        "shorter_than_window_s_count": 6,
+        "windows_intersecting_multiple_reference_speakers": 46,
+        "windows_intersecting_simultaneous_reference_overlap": 44
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.37000000000000455,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 8,
+      "der": {
+        "missed_rate": 0.06110879027000577,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.16845021097168336,
+        "der": 0.22955900124168913,
+        "missed_s": 16.909999999999854,
+        "false_alarm_s": 0.0,
+        "confusion_s": 46.61347499999974,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 8
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 43.83347499999982,
+        "speaker_confusion_overlap_s": 2.779999999999916
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 5,
+        "windows_intersecting_multiple_reference_speakers": 46,
+        "windows_intersecting_simultaneous_reference_overlap": 44
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.37000000000000455,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 2,
+      "der": {
+        "missed_rate": 0.06110879027000577,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.2250294160587101,
+        "der": 0.2861382063287159,
+        "missed_s": 16.909999999999854,
+        "false_alarm_s": 0.0,
+        "confusion_s": 62.27004999999971,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 2
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 58.930024999999574,
+        "speaker_confusion_overlap_s": 3.3400250000001392
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 5,
+        "windows_intersecting_multiple_reference_speakers": 46,
+        "windows_intersecting_simultaneous_reference_overlap": 44
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.37000000000000455,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 1,
+      "der": {
+        "missed_rate": 0.06110879027000577,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.35007133574925686,
+        "der": 0.4111801260192626,
+        "missed_s": 16.909999999999854,
+        "false_alarm_s": 0.0,
+        "confusion_s": 96.87159999999986,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 1
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 89.36159999999964,
+        "speaker_confusion_overlap_s": 7.510000000000218
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 5,
+        "windows_intersecting_multiple_reference_speakers": 46,
+        "windows_intersecting_simultaneous_reference_overlap": 44
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.37000000000000455,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.85,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 20,
+      "der": {
+        "missed_rate": 0.06110879027000577,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.29743086503449767,
+        "der": 0.35853965530450344,
+        "missed_s": 16.909999999999854,
+        "false_alarm_s": 0.0,
+        "confusion_s": 82.30495000000002,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 20
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 76.17502499999986,
+        "speaker_confusion_overlap_s": 6.129925000000156
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 5,
+        "windows_intersecting_multiple_reference_speakers": 46,
+        "windows_intersecting_simultaneous_reference_overlap": 44
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.37000000000000455,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.9,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 15,
+      "der": {
+        "missed_rate": 0.06110879027000577,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.28059089417590966,
+        "der": 0.3416996844459154,
+        "missed_s": 16.909999999999854,
+        "false_alarm_s": 0.0,
+        "confusion_s": 77.6449999999999,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 15
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 74.18502499999985,
+        "speaker_confusion_overlap_s": 3.4599750000000427
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 5,
+        "windows_intersecting_multiple_reference_speakers": 46,
+        "windows_intersecting_simultaneous_reference_overlap": 44
+      }
+    },
+    {
+      "meeting": "ES2011c",
+      "audio_path": "ES2011c.Array1-01.wav",
+      "sampled_audio_s": 360.0,
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "discarded_speech_region_duration_s": 0.37000000000000455,
+      "window_s": 2.0,
+      "hop_s": 2.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.925,
+      "reference_speaker_count": 4,
+      "speaker_count_estimate": 13,
+      "der": {
+        "missed_rate": 0.06110879027000577,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.17980900160306593,
+        "der": 0.2409177918730717,
+        "missed_s": 16.909999999999854,
+        "false_alarm_s": 0.0,
+        "confusion_s": 49.75667499999966,
+        "total_ref_s": 276.71959999999945,
+        "speaker_count_estimate": 13
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 16.909999999999854,
+        "speaker_confusion_non_overlap_s": 46.60669999999956,
+        "speaker_confusion_overlap_s": 3.1499750000000972
+      },
+      "embedding_window_diagnostics": {
+        "window_count": 166,
+        "shorter_than_window_s_count": 5,
+        "windows_intersecting_multiple_reference_speakers": 46,
+        "windows_intersecting_simultaneous_reference_overlap": 44
+      }
+    }
+  ],
+  "pooled_results": [
+    {
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.85,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 12,
+        "ES2011c": 9
+      },
+      "sum_absolute_speaker_count_error": 13,
+      "pooled_der": {
+        "missed_s": 41.779999999999916,
+        "false_alarm_s": 0.0,
+        "confusion_s": 56.993474999998995,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.0847877951033322,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.11566182576655841,
+        "der": 0.2004496208698906
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 52.963474999999136,
+        "speaker_confusion_overlap_s": 4.029999999999859
+      }
+    },
+    {
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.9,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 8,
+        "ES2011c": 2
+      },
+      "sum_absolute_speaker_count_error": 6,
+      "pooled_der": {
+        "missed_s": 41.779999999999916,
+        "false_alarm_s": 0.0,
+        "confusion_s": 91.10004999999941,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.0847877951033322,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.18487727078274974,
+        "der": 0.2696650658860819
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 85.55002499999941,
+        "speaker_confusion_overlap_s": 5.550025000000005
+      }
+    },
+    {
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.925,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 6,
+        "ES2011c": 1
+      },
+      "sum_absolute_speaker_count_error": 5,
+      "pooled_der": {
+        "missed_s": 41.779999999999916,
+        "false_alarm_s": 0.0,
+        "confusion_s": 150.1815999999998,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.0847877951033322,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.3047766091213644,
+        "der": 0.38956440422469657
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 140.6615999999997,
+        "speaker_confusion_overlap_s": 9.520000000000095
+      }
+    },
+    {
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.85,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 39,
+        "ES2011c": 20
+      },
+      "sum_absolute_speaker_count_error": 51,
+      "pooled_der": {
+        "missed_s": 41.779999999999916,
+        "false_alarm_s": 0.0,
+        "confusion_s": 203.29339999999905,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.0847877951033322,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.41256101352464597,
+        "der": 0.49734880862797815
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 177.98347499999883,
+        "speaker_confusion_overlap_s": 25.30992500000022
+      }
+    },
+    {
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.9,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 26,
+        "ES2011c": 16
+      },
+      "sum_absolute_speaker_count_error": 34,
+      "pooled_der": {
+        "missed_s": 41.779999999999916,
+        "false_alarm_s": 0.0,
+        "confusion_s": 196.79339999999826,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.0847877951033322,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.3993699970533265,
+        "der": 0.48415779215665866
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 173.45347499999818,
+        "speaker_confusion_overlap_s": 23.33992500000008
+      }
+    },
+    {
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.925,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 24,
+        "ES2011c": 14
+      },
+      "sum_absolute_speaker_count_error": 30,
+      "pooled_der": {
+        "missed_s": 41.779999999999916,
+        "false_alarm_s": 0.0,
+        "confusion_s": 172.4399749999979,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.0847877951033322,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.3499474693136328,
+        "der": 0.434735264416965
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 149.41004999999777,
+        "speaker_confusion_overlap_s": 23.029925000000134
+      }
+    },
+    {
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "linkage_method": "average",
+      "distance_threshold": 0.85,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 9,
+        "ES2011c": 8
+      },
+      "sum_absolute_speaker_count_error": 9,
+      "pooled_der": {
+        "missed_s": 41.779999999999916,
+        "false_alarm_s": 0.0,
+        "confusion_s": 75.53347499999936,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.0847877951033322,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.15328666351705655,
+        "der": 0.23807445862038876
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 70.54347499999957,
+        "speaker_confusion_overlap_s": 4.989999999999782
+      }
+    },
+    {
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "linkage_method": "average",
+      "distance_threshold": 0.9,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 8,
+        "ES2011c": 2
+      },
+      "sum_absolute_speaker_count_error": 6,
+      "pooled_der": {
+        "missed_s": 41.779999999999916,
+        "false_alarm_s": 0.0,
+        "confusion_s": 91.19004999999933,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.0847877951033322,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.18505991562619858,
+        "der": 0.2698477107295308
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 85.64002499999933,
+        "speaker_confusion_overlap_s": 5.550025000000005
+      }
+    },
+    {
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "linkage_method": "average",
+      "distance_threshold": 0.925,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 6,
+        "ES2011c": 1
+      },
+      "sum_absolute_speaker_count_error": 5,
+      "pooled_der": {
+        "missed_s": 41.779999999999916,
+        "false_alarm_s": 0.0,
+        "confusion_s": 149.4415999999998,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.0847877951033322,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.30327486263078357,
+        "der": 0.38806265773411575
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 139.9215999999997,
+        "speaker_confusion_overlap_s": 9.520000000000095
+      }
+    },
+    {
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "linkage_method": "complete",
+      "distance_threshold": 0.85,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 37,
+        "ES2011c": 20
+      },
+      "sum_absolute_speaker_count_error": 49,
+      "pooled_der": {
+        "missed_s": 41.779999999999916,
+        "false_alarm_s": 0.0,
+        "confusion_s": 210.70994999999908,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.0847877951033322,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.4276120647877772,
+        "der": 0.5123998598911094
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 185.40002499999886,
+        "speaker_confusion_overlap_s": 25.30992500000022
+      }
+    },
+    {
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "linkage_method": "complete",
+      "distance_threshold": 0.9,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 25,
+        "ES2011c": 15
+      },
+      "sum_absolute_speaker_count_error": 32,
+      "pooled_der": {
+        "missed_s": 41.779999999999916,
+        "false_alarm_s": 0.0,
+        "confusion_s": 199.54999999999816,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.0847877951033322,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.40496420566945474,
+        "der": 0.4897520007727869
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 178.8800249999982,
+        "speaker_confusion_overlap_s": 20.669974999999965
+      }
+    },
+    {
+      "speech_source": "oracle_union",
+      "minimum_speech_region_s": 0.5,
+      "linkage_method": "complete",
+      "distance_threshold": 0.925,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 25,
+        "ES2011c": 13
+      },
+      "sum_absolute_speaker_count_error": 30,
+      "pooled_der": {
+        "missed_s": 41.779999999999916,
+        "false_alarm_s": 0.0,
+        "confusion_s": 171.66167499999793,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.0847877951033322,
+        "false_alarm_rate": 0.0,
+        "confusion_rate": 0.3483679972952287,
+        "der": 0.43315579239856095
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 0.0,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 151.3016999999979,
+        "speaker_confusion_overlap_s": 20.35997500000002
+      }
+    },
+    {
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.85,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 10,
+        "ES2011c": 7
+      },
+      "sum_absolute_speaker_count_error": 9,
+      "pooled_der": {
+        "missed_s": 55.2549999999996,
+        "false_alarm_s": 9.349999999999966,
+        "confusion_s": 69.7874249999999,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.1121337869419482,
+        "false_alarm_rate": 0.01897476984720332,
+        "confusion_rate": 0.1416257034870552,
+        "der": 0.27273426027620673
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 13.474999999999682,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 62.33994999999973,
+        "speaker_confusion_overlap_s": 7.447475000000168
+      }
+    },
+    {
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.9,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 5,
+        "ES2011c": 4
+      },
+      "sum_absolute_speaker_count_error": 1,
+      "pooled_der": {
+        "missed_s": 55.2549999999996,
+        "false_alarm_s": 9.349999999999966,
+        "confusion_s": 91.05497499999936,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.1121337869419482,
+        "false_alarm_rate": 0.01897476984720332,
+        "confusion_rate": 0.18478579615698892,
+        "der": 0.31589435294614043
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 13.474999999999682,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 84.93497499999924,
+        "speaker_confusion_overlap_s": 6.120000000000118
+      }
+    },
+    {
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "linkage_method": "average",
+      "distance_threshold": 0.925,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 4,
+        "ES2011c": 3
+      },
+      "sum_absolute_speaker_count_error": 1,
+      "pooled_der": {
+        "missed_s": 55.2549999999996,
+        "false_alarm_s": 9.349999999999966,
+        "confusion_s": 142.9115499999999,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.1121337869419482,
+        "false_alarm_rate": 0.01897476984720332,
+        "confusion_rate": 0.2900228630756254,
+        "der": 0.4211314198647769
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 13.474999999999682,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 133.8815499999998,
+        "speaker_confusion_overlap_s": 9.030000000000086
+      }
+    },
+    {
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.85,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 35,
+        "ES2011c": 16
+      },
+      "sum_absolute_speaker_count_error": 43,
+      "pooled_der": {
+        "missed_s": 55.2549999999996,
+        "false_alarm_s": 9.349999999999966,
+        "confusion_s": 182.16990000000058,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.1121337869419482,
+        "false_alarm_rate": 0.01897476984720332,
+        "confusion_rate": 0.36969325407359016,
+        "der": 0.5008018108627417
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 13.474999999999682,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 158.56239999999994,
+        "speaker_confusion_overlap_s": 23.60750000000064
+      }
+    },
+    {
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.9,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 25,
+        "ES2011c": 13
+      },
+      "sum_absolute_speaker_count_error": 30,
+      "pooled_der": {
+        "missed_s": 55.2549999999996,
+        "false_alarm_s": 9.349999999999966,
+        "confusion_s": 152.51492499999975,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.1121337869419482,
+        "false_alarm_rate": 0.01897476984720332,
+        "confusion_rate": 0.3095118288918162,
+        "der": 0.44062038568096773
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 13.474999999999682,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 132.07742499999952,
+        "speaker_confusion_overlap_s": 20.437500000000227
+      }
+    },
+    {
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.0,
+      "linkage_method": "complete",
+      "distance_threshold": 0.925,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 21,
+        "ES2011c": 12
+      },
+      "sum_absolute_speaker_count_error": 25,
+      "pooled_der": {
+        "missed_s": 55.2549999999996,
+        "false_alarm_s": 9.349999999999966,
+        "confusion_s": 124.28580000000002,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.1121337869419482,
+        "false_alarm_rate": 0.01897476984720332,
+        "confusion_rate": 0.25222400537706435,
+        "der": 0.38333256216621586
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 13.474999999999682,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 106.05829999999978,
+        "speaker_confusion_overlap_s": 18.227500000000248
+      }
+    },
+    {
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "linkage_method": "average",
+      "distance_threshold": 0.85,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 10,
+        "ES2011c": 7
+      },
+      "sum_absolute_speaker_count_error": 9,
+      "pooled_der": {
+        "missed_s": 55.2549999999996,
+        "false_alarm_s": 8.994999999999948,
+        "confusion_s": 69.7874249999999,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.1121337869419482,
+        "false_alarm_rate": 0.018254337409154386,
+        "confusion_rate": 0.1416257034870552,
+        "der": 0.2720138278381578
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 13.474999999999682,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 62.33994999999973,
+        "speaker_confusion_overlap_s": 7.447475000000168
+      }
+    },
+    {
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "linkage_method": "average",
+      "distance_threshold": 0.9,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 5,
+        "ES2011c": 4
+      },
+      "sum_absolute_speaker_count_error": 1,
+      "pooled_der": {
+        "missed_s": 55.2549999999996,
+        "false_alarm_s": 8.994999999999948,
+        "confusion_s": 91.05497499999936,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.1121337869419482,
+        "false_alarm_rate": 0.018254337409154386,
+        "confusion_rate": 0.18478579615698892,
+        "der": 0.3151739205080915
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 13.474999999999682,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 84.93497499999924,
+        "speaker_confusion_overlap_s": 6.120000000000118
+      }
+    },
+    {
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "linkage_method": "average",
+      "distance_threshold": 0.925,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 4,
+        "ES2011c": 3
+      },
+      "sum_absolute_speaker_count_error": 1,
+      "pooled_der": {
+        "missed_s": 55.2549999999996,
+        "false_alarm_s": 8.994999999999948,
+        "confusion_s": 142.9115499999999,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.1121337869419482,
+        "false_alarm_rate": 0.018254337409154386,
+        "confusion_rate": 0.2900228630756254,
+        "der": 0.420410987426728
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 13.474999999999682,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 133.8815499999998,
+        "speaker_confusion_overlap_s": 9.030000000000086
+      }
+    },
+    {
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "linkage_method": "complete",
+      "distance_threshold": 0.85,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 35,
+        "ES2011c": 16
+      },
+      "sum_absolute_speaker_count_error": 43,
+      "pooled_der": {
+        "missed_s": 55.2549999999996,
+        "false_alarm_s": 8.994999999999948,
+        "confusion_s": 182.16990000000058,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.1121337869419482,
+        "false_alarm_rate": 0.018254337409154386,
+        "confusion_rate": 0.36969325407359016,
+        "der": 0.5000813784246927
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 13.474999999999682,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 158.56239999999994,
+        "speaker_confusion_overlap_s": 23.60750000000064
+      }
+    },
+    {
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "linkage_method": "complete",
+      "distance_threshold": 0.9,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 25,
+        "ES2011c": 13
+      },
+      "sum_absolute_speaker_count_error": 30,
+      "pooled_der": {
+        "missed_s": 55.2549999999996,
+        "false_alarm_s": 8.994999999999948,
+        "confusion_s": 152.51492499999975,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.1121337869419482,
+        "false_alarm_rate": 0.018254337409154386,
+        "confusion_rate": 0.3095118288918162,
+        "der": 0.4398999532429188
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 13.474999999999682,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 132.07742499999952,
+        "speaker_confusion_overlap_s": 20.437500000000227
+      }
+    },
+    {
+      "speech_source": "trained_vad",
+      "minimum_speech_region_s": 0.5,
+      "linkage_method": "complete",
+      "distance_threshold": 0.925,
+      "meeting_speaker_count_estimates": {
+        "TS3004d": 21,
+        "ES2011c": 12
+      },
+      "sum_absolute_speaker_count_error": 25,
+      "pooled_der": {
+        "missed_s": 55.2549999999996,
+        "false_alarm_s": 8.994999999999948,
+        "confusion_s": 124.28580000000002,
+        "total_ref_s": 492.7595999999998,
+        "missed_rate": 0.1121337869419482,
+        "false_alarm_rate": 0.018254337409154386,
+        "confusion_rate": 0.25222400537706435,
+        "der": 0.38261212972816694
+      },
+      "overlap_diagnostics": {
+        "missed_speaker_time_non_overlap_s": 13.474999999999682,
+        "missed_speaker_time_overlap_s": 41.779999999999916,
+        "speaker_confusion_non_overlap_s": 106.05829999999978,
+        "speaker_confusion_overlap_s": 18.227500000000248
+      }
+    }
+  ]
+}

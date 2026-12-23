@@ -21,7 +21,10 @@ checkpoints/
 *.onnx
 models/*
 !models/vad_tcn.npz
+!models/overlap_tcn.npz
 !models/vad_tcn_metrics.json
+!models/energy_baseline_validation.json
+!models/speaker_clustering_validation.json
 !models/TRAINING_LOG.md
 !models/speaker_config.json
 !models/speaker_tuning.json
@@ -29,3 +32,4 @@ models/*
 # Local clutter
 .DS_Store
 *.log
+RSKD_Intern_Task_AU-3.pdf

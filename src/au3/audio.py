@@ -9,6 +9,8 @@ should fail with a clear message rather than a crash; adding a decoder
 from __future__ import annotations
 
 import io
+import math
+import struct
 import wave
 from email.parser import BytesParser
 from email.policy import default as email_policy
@@ -17,16 +19,79 @@ import numpy as np
 
 MAX_DURATION_S = 180.0  # brief: upload a recording of up to three minutes
 MAX_UPLOAD_BYTES = 64 * 1024 * 1024
+MAX_UPLOAD_REQUEST_BYTES = MAX_UPLOAD_BYTES + 64 * 1024
 
 
 class AudioError(ValueError):
     """Bad input that should be shown to the user as-is."""
 
 
+def _decode_ieee_float_wav(
+    data: bytes, max_duration_s: float
+) -> tuple[np.ndarray, int] | None:
+    """Decode IEEE float WAV (format tag 3, 32/64-bit) if present; else None."""
+    if len(data) < 12 or data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        return None
+    offset = 12
+    fmt_info: tuple[int, int, int, int] | None = None
+    audio_data: bytes | None = None
+    while offset + 8 <= len(data):
+        chunk_id = data[offset : offset + 4]
+        chunk_size = struct.unpack_from("<I", data, offset + 4)[0]
+        payload_start = offset + 8
+        payload_end = payload_start + chunk_size
+        if payload_end > len(data):
+            if chunk_id == b"data":
+                raise AudioError(
+                    "That WAV file is incomplete or truncated. "
+                    "Please upload a complete PCM WAV recording."
+                )
+            break
+        if chunk_id == b"fmt " and chunk_size >= 16:
+            audio_format, channels, sample_rate, _, _, bits_per_sample = (
+                struct.unpack_from("<HHIIHH", data, payload_start)
+            )
+            fmt_info = (audio_format, channels, sample_rate, bits_per_sample)
+        elif chunk_id == b"data":
+            audio_data = data[payload_start:payload_end]
+        offset = payload_end + (chunk_size & 1)
+
+    if fmt_info is None or fmt_info[0] != 3:
+        return None
+    _, channels, sample_rate, bits_per_sample = fmt_info
+    if audio_data is None or sample_rate <= 0 or channels <= 0 or len(audio_data) == 0:
+        raise AudioError("That WAV file contains no audio samples.")
+    if bits_per_sample not in (32, 64):
+        raise AudioError(
+            f"Unsupported IEEE float WAV bit depth: {bits_per_sample} bits."
+        )
+    sample_width = bits_per_sample // 8
+    frame_bytes = channels * sample_width
+    if len(audio_data) % frame_bytes != 0:
+        raise AudioError(
+            "That WAV file is incomplete or truncated. "
+            "Please upload a complete PCM WAV recording."
+        )
+    n_frames = len(audio_data) // frame_bytes
+    duration_s = n_frames / sample_rate
+    if duration_s > max_duration_s:
+        shown_s = math.ceil(duration_s) if duration_s < max_duration_s + 1 else round(duration_s)
+        raise AudioError(
+            f"That recording is {shown_s} seconds long; "
+            f"the limit is {max_duration_s:.0f} seconds (3 minutes)."
+        )
+    dtype = "<f4" if bits_per_sample == 32 else "<f8"
+    samples = np.frombuffer(audio_data, dtype=dtype).astype(np.float32)
+    if channels > 1:
+        samples = samples.reshape(-1, channels).mean(axis=1)
+    samples = np.nan_to_num(samples, nan=0.0, posinf=1.0, neginf=-1.0)
+    return np.ascontiguousarray(np.clip(samples, -1.0, 1.0), dtype=np.float32), sample_rate
+
+
 def decode_wav_bytes(
     data: bytes, max_duration_s: float = MAX_DURATION_S
 ) -> tuple[np.ndarray, int]:
-    """Decode PCM WAV bytes to (mono float32 waveform in [-1, 1], rate)."""
+    """Decode PCM or IEEE-float WAV bytes to (mono float32 waveform in [-1, 1], rate)."""
     if not data:
         raise AudioError("The uploaded file is empty.")
     try:
@@ -37,6 +102,9 @@ def decode_wav_bytes(
             n_frames = wav.getnframes()
             raw = wav.readframes(n_frames)
     except (wave.Error, EOFError) as exc:
+        float_decoded = _decode_ieee_float_wav(data, max_duration_s)
+        if float_decoded is not None:
+            return float_decoded
         raise AudioError(
             "Could not read that file as a WAV recording. "
             "Please upload a PCM .wav file (up to 3 minutes)."
@@ -44,10 +112,20 @@ def decode_wav_bytes(
 
     if sample_rate <= 0 or channels <= 0 or n_frames == 0:
         raise AudioError("That WAV file contains no audio samples.")
-    duration_s = n_frames / sample_rate
-    if duration_s > max_duration_s:
+    frame_bytes = channels * sample_width
+    if len(raw) == 0:
+        raise AudioError("That WAV file contains no audio samples.")
+    if len(raw) % frame_bytes != 0:
         raise AudioError(
-            f"That recording is {duration_s:.0f} seconds long; "
+            "That WAV file is incomplete or truncated. "
+            "Please upload a complete PCM WAV recording."
+        )
+    actual_frames = len(raw) // frame_bytes
+    duration_s = actual_frames / sample_rate
+    if duration_s > max_duration_s:
+        shown_s = math.ceil(duration_s) if duration_s < max_duration_s + 1 else round(duration_s)
+        raise AudioError(
+            f"That recording is {shown_s} seconds long; "
             f"the limit is {max_duration_s:.0f} seconds (3 minutes)."
         )
 

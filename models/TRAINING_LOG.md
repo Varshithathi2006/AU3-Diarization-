@@ -8,6 +8,19 @@ Machine: 4-core CPU VM, torch 2.5.1+cpu, Python 3.12. Wall time
 with 9.83% pooled tune error after post-processing sweep and then
 overfit; this lower-LR run was kept (9.72%).
 
+The fixed training meetings are IB4010, IB4011, IS1008a, and IB4001;
+tuning uses TS3004d and ES2011c. Reading only the validation parquet's
+meeting paths and speaker-code annotations gave 10 training speaker codes
+and 8 tuning speaker codes, with no intersection. Epoch count is fixed at
+16 (there is no early stopping); epoch 4 was selected by the lowest tune
+error over the coarse threshold sweep, then threshold and post-processing
+were selected on those same tune meetings. The held-out test parquet is
+not opened.
+
+The saved `vad_tcn.npz` is the checkpoint loaded by the evaluation script.
+Its weights are the 44,401-parameter TCN; the model uses per-recording CMVN
+from the current audio rather than a global scaler fitted across meetings.
+
 ```
 cache hit IB4010
 cache hit IB4011
@@ -35,12 +48,12 @@ train frames=810241 speech=84.8% pos_weight=0.179
 {"epoch": 16, "train_loss": 0.0467, "tune_pooled_vad_error_at_0.5": 0.1396, "tune_missed_at_0.5": 0.0786, "tune_false_alarm_at_0.5": 0.061, "tune_best_swept_error": 0.1362, "tune_best_threshold": 0.65, "seconds": 44.4}
 best epoch 4 tune swept error 0.1238 (default post-processing)
 top 5 tune configurations:
-{"threshold": 0.6, "min_silence_s": 0.5, "min_speech_s": 0.3, "pad_s": 0.1, "missed_rate": 0.063, "false_alarm_rate": 0.0342, "vad_error_rate": 0.0972, "ref_union_speech_s": 2362.7}
-{"threshold": 0.55, "min_silence_s": 0.5, "min_speech_s": 0.3, "pad_s": 0.1, "missed_rate": 0.0589, "false_alarm_rate": 0.0386, "vad_error_rate": 0.0974, "ref_union_speech_s": 2362.7}
-{"threshold": 0.65, "min_silence_s": 0.5, "min_speech_s": 0.3, "pad_s": 0.1, "missed_rate": 0.0664, "false_alarm_rate": 0.0311, "vad_error_rate": 0.0975, "ref_union_speech_s": 2362.7}
-{"threshold": 0.5, "min_silence_s": 0.5, "min_speech_s": 0.3, "pad_s": 0.1, "missed_rate": 0.0546, "false_alarm_rate": 0.0431, "vad_error_rate": 0.0977, "ref_union_speech_s": 2362.7}
-{"threshold": 0.6, "min_silence_s": 0.5, "min_speech_s": 0.1, "pad_s": 0.1, "missed_rate": 0.063, "false_alarm_rate": 0.0354, "vad_error_rate": 0.0984, "ref_union_speech_s": 2362.7}
-chosen on tune: {"threshold": 0.6, "min_silence_s": 0.5, "min_speech_s": 0.3, "pad_s": 0.1, "missed_rate": 0.063, "false_alarm_rate": 0.0342, "vad_error_rate": 0.0972, "ref_union_speech_s": 2362.7}
+{"threshold": 0.6, "min_silence_s": 0.5, "min_speech_s": 0.3, "pad_s": 0.1, "missed_rate": 0.063, "false_alarm_rate": 0.0342, "vad_error_rate": 0.0972, "total_ref_s_after_collar": 2362.7}
+{"threshold": 0.55, "min_silence_s": 0.5, "min_speech_s": 0.3, "pad_s": 0.1, "missed_rate": 0.0589, "false_alarm_rate": 0.0386, "vad_error_rate": 0.0974, "total_ref_s_after_collar": 2362.7}
+{"threshold": 0.65, "min_silence_s": 0.5, "min_speech_s": 0.3, "pad_s": 0.1, "missed_rate": 0.0664, "false_alarm_rate": 0.0311, "vad_error_rate": 0.0975, "total_ref_s_after_collar": 2362.7}
+{"threshold": 0.5, "min_silence_s": 0.5, "min_speech_s": 0.3, "pad_s": 0.1, "missed_rate": 0.0546, "false_alarm_rate": 0.0431, "vad_error_rate": 0.0977, "total_ref_s_after_collar": 2362.7}
+{"threshold": 0.6, "min_silence_s": 0.5, "min_speech_s": 0.1, "pad_s": 0.1, "missed_rate": 0.063, "false_alarm_rate": 0.0354, "vad_error_rate": 0.0984, "total_ref_s_after_collar": 2362.7}
+chosen on tune: {"threshold": 0.6, "min_silence_s": 0.5, "min_speech_s": 0.3, "pad_s": 0.1, "missed_rate": 0.063, "false_alarm_rate": 0.0342, "vad_error_rate": 0.0972, "total_ref_s_after_collar": 2362.7}
 numpy-vs-torch max logit diff: 3.34e-06
 wrote models/vad_tcn.npz (166787 bytes) and models/vad_tcn_metrics.json
 ```

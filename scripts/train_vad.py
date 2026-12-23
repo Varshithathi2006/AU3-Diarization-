@@ -16,10 +16,11 @@ What it does, in order:
    scoring already ignores a 0.25 s collar). Light SpecAugment-style
    masking (a few mel bands / a short time span) is the only
    augmentation: with 4 meetings, more would be hard to justify.
-3. After each epoch, score the tune meetings with the real DER scorer
-   (union-speech reference, collar 0.25 s, overlap scored -- identical
-   to the energy-baseline evaluation). The best epoch is chosen by the
-   lowest tune error over a coarse threshold sweep (probability
+3. After each epoch, score the tune meetings with the shared interval
+   scorer after collapsing references to one speech label (0.25 s collar,
+   overlap scored -- identical to the energy-baseline evaluation). The
+   best epoch is chosen by the lowest tune activity error over a coarse
+   threshold sweep (probability
    calibration drifts during training, so error at a fixed 0.5 would
    discard better-ranked later epochs). Then sweep threshold +
    post-processing on tune only. Epoch selection and threshold both
@@ -53,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import numpy as np  # noqa: E402
 
-from au3.der import diarization_error_rate  # noqa: E402
+from au3.der import speech_activity_error_rate  # noqa: E402
 from au3.features import FeatureConfig, labels_for_frames, log_mel  # noqa: E402
 from au3.trained_vad import (  # noqa: E402
     CHANNELS,
@@ -156,7 +157,7 @@ def score_probabilities(meetings: dict[str, dict], probs: dict[str, np.ndarray],
             probs[name], float(meeting["duration_s"]),
             threshold=threshold, post=post,
         )
-        result = diarization_error_rate(
+        result = speech_activity_error_rate(
             reference_segments(meeting), hypothesis, collar=0.25
         )
         per_meeting[name] = {
@@ -164,7 +165,7 @@ def score_probabilities(meetings: dict[str, dict], probs: dict[str, np.ndarray],
             "false_alarm_rate": round(result.false_alarm_rate, 4),
             "vad_error_rate": round(result.der, 4),
             "hypothesis_segments": len(hypothesis),
-            "ref_union_speech_s": round(result.total_ref_s, 1),
+            "total_ref_s_after_collar": round(result.total_ref_s, 1),
         }
         missed += result.missed_s
         false_alarm += result.false_alarm_s
@@ -173,7 +174,7 @@ def score_probabilities(meetings: dict[str, dict], probs: dict[str, np.ndarray],
         "missed_rate": round(missed / total_ref, 4),
         "false_alarm_rate": round(false_alarm / total_ref, 4),
         "vad_error_rate": round((missed + false_alarm) / total_ref, 4),
-        "ref_union_speech_s": round(total_ref, 1),
+        "total_ref_s_after_collar": round(total_ref, 1),
     }
     return {"per_meeting": per_meeting, "pooled": pooled}
 
@@ -484,7 +485,6 @@ def main() -> None:
         "tune_scores_at_chosen_config": best_config["scores"],
         "threshold_sweep_top5": sweep[:5],
         "scoring": "union-speech reference, collar 0.25s, overlap scored",
-        "energy_baseline_pooled_tune_error": 0.237,
         "numpy_vs_torch_max_logit_diff": max_diff,
         "wall_seconds": round(time.time() - started, 1),
     }

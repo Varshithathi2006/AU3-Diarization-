@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate the shareable synthetic sample input.
 
-Two tone bursts with different pitches stand in for two speakers, so the
-sample carries no one's voice and can be committed to the repository.
+Three tone bursts at two pitches stand in for two speakers, so the sample
+carries no one's voice and can be committed to the repository.
 """
 
 from __future__ import annotations

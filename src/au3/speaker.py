@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,6 +13,7 @@ import numpy as np
 
 from .types import Segment
 from .trained_vad import _resample_to_16k
+from .overlap import OverlapRegion, subtract_overlap_regions
 
 MODEL_SOURCE = "speechbrain/spkrec-ecapa-voxceleb"
 MODEL_REVISION = "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286"
@@ -20,6 +21,7 @@ MODEL_VERSION = f"{MODEL_SOURCE}@{MODEL_REVISION[:12]}"
 SAMPLE_RATE = 16000
 TORCH_CPU_THREADS = 4
 EMBEDDING_BATCH_SIZE = 64
+MAX_EMBEDDING_OVERLAP_FRACTION = 0.15
 
 
 def speaker_settings() -> tuple[float, float, float]:
@@ -59,6 +61,14 @@ class SpeakerWindow:
     embedding: np.ndarray
 
 
+def _ensure_torchaudio_compat() -> None:
+    """Provide torchaudio.list_audio_backends on torchaudio >= 2.9 for SpeechBrain."""
+    import torchaudio
+
+    if not hasattr(torchaudio, "list_audio_backends"):
+        torchaudio.list_audio_backends = lambda: ["soundfile"]
+
+
 class ECAPAEmbedder:
     """Lazy CPU-only inference wrapper for SpeechBrain's pretrained ECAPA."""
 
@@ -68,6 +78,7 @@ class ECAPAEmbedder:
         self.dependency_error: str | None = None
         self.load_error: str | None = None
         try:
+            _ensure_torchaudio_compat()
             from speechbrain.inference.speaker import EncoderClassifier  # noqa: F401
         except (ImportError, AttributeError, OSError) as exc:
             self.dependency_error = str(exc)
@@ -88,6 +99,8 @@ class ECAPAEmbedder:
             with self._lock:
                 if self._classifier is None:
                     import torch
+
+                    _ensure_torchaudio_compat()
                     from speechbrain.inference.speaker import EncoderClassifier
 
                     torch.set_num_threads(TORCH_CPU_THREADS)
@@ -147,8 +160,9 @@ def make_windows(
     window_s: float = 1.5,
     hop_s: float = 0.75,
     progress: Callable[[int, int], None] | None = None,
+    excluded_regions: Sequence[OverlapRegion] = (),
 ) -> list[SpeakerWindow]:
-    """Embed overlapping short crops within detected speech regions."""
+    """Embed speech crops while excluding crops dominated by overlap."""
     if window_s <= 0 or hop_s <= 0:
         raise ValueError("window_s and hop_s must be positive")
     audio = _resample_to_16k(waveform, sample_rate)
@@ -172,6 +186,18 @@ def make_windows(
             crop_start = start_sample + offset
             crop_end = min(end_sample, crop_start + size)
             if crop_end > crop_start:
+                crop_start_s = crop_start / SAMPLE_RATE
+                crop_end_s = crop_end / SAMPLE_RATE
+                overlap_s = sum(
+                    max(
+                        0.0,
+                        min(crop_end_s, region.end)
+                        - max(crop_start_s, region.start),
+                    )
+                    for region in excluded_regions
+                )
+                if overlap_s / (crop_end_s - crop_start_s) > MAX_EMBEDDING_OVERLAP_FRACTION:
+                    continue
                 crops.append((crop_start, crop_end))
     windows: list[SpeakerWindow] = []
     batch_embed = getattr(embedder, "embed_batch", None)
@@ -201,21 +227,29 @@ def make_windows(
 
 
 def cluster_embeddings(
-    embeddings: np.ndarray, distance_threshold: float
+    embeddings: np.ndarray,
+    distance_threshold: float,
+    *,
+    linkage_method: str = "average",
 ) -> np.ndarray:
-    """Estimate speaker count via average-linkage cosine clustering."""
-    return cluster_embeddings_many(embeddings, [distance_threshold])[
-        distance_threshold
-    ]
+    """Estimate speaker count via agglomerative cosine clustering."""
+    return cluster_embeddings_many(
+        embeddings, [distance_threshold], linkage_method=linkage_method
+    )[distance_threshold]
 
 
 def cluster_embeddings_many(
-    embeddings: np.ndarray, distance_thresholds: list[float] | tuple[float, ...]
+    embeddings: np.ndarray,
+    distance_thresholds: list[float] | tuple[float, ...],
+    *,
+    linkage_method: str = "average",
 ) -> dict[float, np.ndarray]:
-    """Compute one average-linkage tree and cut it at several thresholds."""
+    """Compute one cosine-linkage tree and cut it at several thresholds."""
     thresholds = tuple(dict.fromkeys(distance_thresholds))
     if not thresholds or any(not 0.0 < threshold < 2.0 for threshold in thresholds):
         raise ValueError("distance thresholds must be between 0 and 2")
+    if linkage_method not in {"average", "complete"}:
+        raise ValueError("linkage_method must be 'average' or 'complete'")
     values = np.asarray(embeddings, dtype=np.float64)
     if values.ndim != 2 or values.shape[0] == 0 or values.shape[1] == 0:
         raise ValueError("embeddings must be a non-empty 2-D array")
@@ -231,7 +265,7 @@ def cluster_embeddings_many(
     from scipy.spatial.distance import pdist
 
     distances = pdist(normalized, metric="cosine")
-    hierarchy = linkage(distances, method="average")
+    hierarchy = linkage(distances, method=linkage_method)
     return {
         threshold: fcluster(
             hierarchy, t=threshold, criterion="distance"
@@ -250,17 +284,95 @@ def diarize(
     hop_s: float = 0.75,
     distance_threshold: float = 0.45,
     progress: Callable[[int, int], None] | None = None,
+    overlap_regions: Sequence[OverlapRegion] = (),
 ) -> list[Segment]:
-    """Return speech regions labelled by estimated speaker clusters."""
+    """Return diarized segments, retaining simultaneous overlap tracks."""
     if not speech_segments:
-        return []
+        if not overlap_regions:
+            return []
     embedder = embedder or ECAPAEmbedder()
+    regions = list(overlap_regions)
+    full_speech = _include_overlap_speech(speech_segments, regions)
     windows = make_windows(
-        waveform, sample_rate, speech_segments, embedder, window_s, hop_s, progress
+        waveform,
+        sample_rate,
+        full_speech,
+        embedder,
+        window_s,
+        hop_s,
+        progress,
+        excluded_regions=regions,
     )
-    return windows_to_segments(
-        windows, speech_segments, distance_threshold=distance_threshold
+    if regions and not windows:
+        # If an entire clip is overlap, retain one mixed crop rather than
+        # returning no speakers; no clean embedding is available in that case.
+        windows = make_windows(
+            waveform, sample_rate, full_speech, embedder, window_s, hop_s
+        )
+    segments = windows_to_segments(
+        windows, full_speech, distance_threshold=distance_threshold
     )
+    return _add_overlap_tracks(
+        segments,
+        regions,
+        context_s=max(2.0, 2.0 * window_s),
+    )
+
+
+def _include_overlap_speech(
+    speech_segments: list[Segment], overlap_regions: Sequence[OverlapRegion]
+) -> list[Segment]:
+    if not overlap_regions:
+        return list(speech_segments)
+    intervals = sorted(
+        [(segment.start, segment.end) for segment in speech_segments]
+        + [(region.start, region.end) for region in overlap_regions]
+    )
+    merged: list[list[float]] = []
+    for start, end in intervals:
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return [Segment("speech", start, end) for start, end in merged]
+
+
+def _add_overlap_tracks(
+    segments: list[Segment],
+    overlap_regions: Sequence[OverlapRegion],
+    *,
+    context_s: float,
+) -> list[Segment]:
+    """Use neighboring clean turns to preserve identities through overlap."""
+    output = list(segments)
+    for region in overlap_regions:
+        already_active = {
+            segment.speaker
+            for segment in segments
+            if segment.start <= region.start and segment.end >= region.end
+        }
+        needed = region.speaker_count - len(already_active)
+        if needed <= 0:
+            continue
+        nearest: dict[str, float] = {}
+        for segment in segments:
+            if segment.speaker in already_active:
+                continue
+            distance = max(
+                0.0,
+                region.start - segment.end,
+                segment.start - region.end,
+            )
+            if distance <= context_s:
+                nearest[segment.speaker] = min(
+                    distance, nearest.get(segment.speaker, float("inf"))
+                )
+        participants = sorted(nearest, key=lambda speaker: (nearest[speaker], speaker))
+        output.extend(
+            Segment(speaker, region.start, region.end)
+            for speaker in participants[:needed]
+        )
+    return _merge_same_speaker(output)
 
 
 def windows_to_segments(
@@ -297,6 +409,20 @@ def windows_to_segments(
             for index, window in enumerate(windows)
             if window.end > speech.start and window.start < speech.end
         ]
+        if not relevant:
+            midpoint = (speech.start + speech.end) / 2
+            nearest_index = min(
+                range(len(windows)),
+                key=lambda index: abs(centers[index] - midpoint),
+            )
+            output.append(
+                Segment(
+                    speaker_names[int(labels[nearest_index])],
+                    speech.start,
+                    speech.end,
+                )
+            )
+            continue
         relevant.sort(key=lambda index: centers[index])
         for position, index in enumerate(relevant):
             center = centers[index]

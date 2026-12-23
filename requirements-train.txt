@@ -1,6 +1,5 @@
-# Additional dependencies for training/evaluation scripts. The product
-# also uses CPU PyTorch for pretrained ECAPA speaker embeddings.
-# Install the same runtime dependencies plus the parquet tools for training.
+# Additional dependencies for AMI feature extraction and TCN training.
+# Includes the CPU-only torch runtime used for VAD/overlap training and ECAPA.
 -r requirements.txt
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.5.1+cpu
