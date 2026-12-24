@@ -5,7 +5,7 @@ Examples:
     python scripts/evaluate_diarization.py --tune
     python scripts/evaluate_diarization.py --parquet data/ami/sdm/test/0000.parquet \
         --first-meetings 3 --config models/speaker_config.json \
-        --output results/test.json --timeline results/test_timeline.svg
+        --limit-s 180 --output results/upload.json --timeline results/upload.svg
 
 Never use --tune with the test parquet.
 """
@@ -35,7 +35,8 @@ from au3.speaker import (
     make_windows,
     windows_to_segments,
 )  # noqa: E402
-from au3.trained_vad import load_trained_vad  # noqa: E402
+from au3.overlap import load_overlap_detector, restrict_overlaps
+from au3.trained_vad import UPLOAD_THRESHOLD, UPLOAD_LIMIT_S, load_trained_vad  # noqa: E402
 from au3.types import Segment  # noqa: E402
 
 TUNE_MEETINGS = ("TS3004d", "ES2011c")
@@ -471,8 +472,10 @@ def evaluate(
     *,
     include_oracle: bool,
     first_n: int | None = None,
+    limit_s: float | None = None,
 ) -> dict:
     vad = load_trained_vad()
+    overlap = load_overlap_detector()
     embedder = ECAPAEmbedder()
     per_meeting: dict[str, dict] = {}
     for name, audio_path, row in iter_meetings(parquet, names, first_n):
@@ -481,11 +484,16 @@ def evaluate(
         )
         reference = reference_from_row(row)
         del row
+        if limit_s is not None:
+            waveform = waveform[:round(limit_s * sample_rate)].copy()
+            reference = clip_segments(reference, 0, len(waveform) / sample_rate)
+        predicted = overlap.regions(waveform, sample_rate)
         speech = vad.segments(waveform, sample_rate)
         full = diarize(
             waveform, sample_rate, speech, embedder=embedder,
             window_s=window_s, hop_s=hop_s,
             distance_threshold=distance_threshold,
+            overlap_regions=restrict_overlaps(predicted, speech),
         )
         full_score = score(reference, full)
         meeting_result: dict[str, object] = {
@@ -499,6 +507,7 @@ def evaluate(
                 waveform, sample_rate, oracle_regions, embedder=embedder,
                 window_s=window_s, hop_s=hop_s,
                 distance_threshold=distance_threshold,
+                overlap_regions=restrict_overlaps(predicted, oracle_regions),
             )
             oracle_score = score(reference, oracle)
             meeting_result["perfect_speech_boundaries"] = oracle_score
@@ -523,6 +532,10 @@ def evaluate(
         "pooled_full_system": pool(full_results),
         "scoring": {"collar_s": DER_COLLAR_S, "score_overlap": True},
         "configuration": {
+            "max_duration_s": limit_s,
+            "overlap_threshold": overlap.threshold,
+            "vad_upload_threshold": UPLOAD_THRESHOLD,
+            "vad_upload_limit_s": UPLOAD_LIMIT_S,
             "window_s": window_s,
             "hop_s": hop_s,
             "distance_threshold": distance_threshold,
@@ -643,15 +656,19 @@ def write_timeline(
     window_s: float,
     hop_s: float,
     distance_threshold: float,
+    limit_s: float | None = None,
 ) -> None:
     waveform, sample_rate = decode_wav_bytes(
         row["audio"]["bytes"], max_duration_s=4 * 3600
     )
+    if limit_s is not None:
+        waveform = waveform[:round(limit_s * sample_rate)].copy()
     duration = min(waveform.size / sample_rate, 60.0)
     reference = reference_from_row(row)
     speech = load_trained_vad().segments(waveform, sample_rate)
     hypothesis = diarize(
         waveform, sample_rate, speech,
+        overlap_regions=restrict_overlaps(load_overlap_detector().regions(waveform, sample_rate), speech),
         window_s=window_s, hop_s=hop_s,
         distance_threshold=distance_threshold,
     )
@@ -733,7 +750,10 @@ def main() -> None:
     parser.add_argument("--config", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--timeline", type=Path)
+    parser.add_argument("--limit-s", type=float, help="Score the first N seconds of each meeting")
     args = parser.parse_args()
+    if args.limit_s is not None and (args.tune or not math.isfinite(args.limit_s) or args.limit_s <= 0):
+        parser.error("--limit-s requires a positive finite evaluation duration")
 
     if args.tune:
         if args.first_meetings is not None:
@@ -792,6 +812,7 @@ def main() -> None:
         float(config["distance_threshold"]),
         include_oracle=True,
         first_n=args.first_meetings,
+        limit_s=args.limit_s,
     )
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -807,6 +828,7 @@ def main() -> None:
                 float(config["window_s"]),
                 float(config.get("hop_s", float(config["window_s"]) / 2)),
                 float(config["distance_threshold"]),
+                limit_s=args.limit_s,
             )
             break
     print(json.dumps(result, indent=2))

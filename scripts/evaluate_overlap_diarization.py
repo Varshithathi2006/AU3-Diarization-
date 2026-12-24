@@ -24,7 +24,7 @@ import pyarrow.parquet as pq
 
 from au3.audio import decode_wav_bytes
 from au3.der import diarization_error_rate, overlap_detection_metrics
-from au3.overlap import load_overlap_detector
+from au3.overlap import load_overlap_detector, restrict_overlaps
 from au3.speaker import ECAPAEmbedder, diarize, speaker_settings
 from au3.trained_vad import load_trained_vad
 from au3.types import Segment
@@ -166,7 +166,7 @@ def evaluate(
         reference = clip_reference(reference_from_row(row), duration_s)
         del row
         speech = vad.segments(waveform, sample_rate)
-        overlap_regions = overlap_detector.regions(waveform, sample_rate)
+        overlap_regions = restrict_overlaps(overlap_detector.regions(waveform, sample_rate), speech)
         baseline = diarize(
             waveform,
             sample_rate,

@@ -24,6 +24,7 @@ import importlib.util
 import json
 import os
 import threading
+import time
 import uuid
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -38,12 +39,13 @@ from .audio import (
 )
 from .speaker import ECAPAEmbedder, MODEL_VERSION, diarize, speaker_settings
 from .overlap import (
+    restrict_overlaps,
     OverlapDetector,
     OverlapRegion,
     load_overlap_detector,
     overlapping_intervals,
 )
-from .trained_vad import TrainedVad, load_trained_vad
+from .trained_vad import UPLOAD_THRESHOLD, TrainedVad, load_trained_vad
 from .types import Segment
 from .vad import energy_vad
 
@@ -141,7 +143,7 @@ class Detector:
             "speaker_distance_threshold": self.distance_threshold,
         }
         if self.using_trained and self.trained:
-            models["speech_detector_threshold"] = self.trained.threshold
+            models["speech_detector_threshold"] = UPLOAD_THRESHOLD
         if self.load_error and not self.using_trained:
             models["speech_detector_fallback_reason"] = self.load_error
         if self.overlap_detector is not None:
@@ -176,6 +178,8 @@ class Job:
     overlaps: list[dict[str, object]] = field(default_factory=list)
     error: str | None = None
 
+    finished_at: float | None = None
+
     def as_dict(self) -> dict[str, object]:
         body: dict[str, object] = {
             "job_id": self.job_id,
@@ -195,14 +199,26 @@ class JobStore:
         self._jobs: dict[str, Job] = {}
         self._lock = threading.Lock()
 
-    def create(self) -> Job:
+    def _prune(self) -> None:
+        cutoff = time.monotonic() - 3600
+        self._jobs = {
+            key: job for key, job in self._jobs.items()
+            if job.finished_at is None or job.finished_at > cutoff
+        }
+
+    def create(self) -> Job | None:
         job = Job(job_id=uuid.uuid4().hex[:12])
         with self._lock:
+            self._prune()
+            # Bound CPU and model memory on the target laptop.
+            if any(item.status in ("queued", "running") for item in self._jobs.values()):
+                return None
             self._jobs[job.job_id] = job
         return job
 
     def get(self, job_id: str) -> Job | None:
         with self._lock:
+            self._prune()
             return self._jobs.get(job_id)
 
 
@@ -216,7 +232,7 @@ def run_pipeline(job: Job, audio_bytes: bytes) -> None:
         detector = get_detector()
         speech = detector.detect(waveform, sample_rate)
         job.progress = 0.55
-        overlaps = detector.detect_overlaps(waveform, sample_rate)
+        overlaps = restrict_overlaps(detector.detect_overlaps(waveform, sample_rate), speech)
         job.progress = 0.65
 
         def update_embedding_progress(completed: int, total: int) -> None:
@@ -254,6 +270,8 @@ def run_pipeline(job: Job, audio_bytes: bytes) -> None:
     except Exception as exc:  # keep the service alive; report plainly
         job.status = "error"
         job.error = f"Processing failed: {exc}"
+    finally:
+        job.finished_at = time.monotonic()
 
 
 def make_handler(store: JobStore) -> type[BaseHTTPRequestHandler]:
@@ -320,6 +338,9 @@ def make_handler(store: JobStore) -> type[BaseHTTPRequestHandler]:
                 self._send_json(400, {"error": str(exc)})
                 return
             job = store.create()
+            if job is None:
+                self._send_json(429, {"error": "A recording is processing. Please retry when it finishes."})
+                return
             threading.Thread(
                 target=run_pipeline, args=(job, audio_bytes), daemon=True
             ).start()

@@ -1,10 +1,4 @@
-"""Audio input handling for the model service.
-
-Day 1 supports PCM WAV only (standard library ``wave`` module), which is
-what the AMI sample inputs and most recorders produce. Other formats
-should fail with a clear message rather than a crash; adding a decoder
-(e.g. soundfile/ffmpeg in the Docker image) is a later step.
-"""
+"""Decode integer PCM and IEEE float WAV uploads and validate multipart input."""
 
 from __future__ import annotations
 

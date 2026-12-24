@@ -48,6 +48,24 @@ class OverlapRegion:
         return Segment("overlap", self.start, self.end)
 
 
+def restrict_overlaps(regions, speech):
+    """Intersect predicted counts with sorted, disjoint activity intervals."""
+    result = []
+    first = 0
+    for region in regions:
+        while first < len(speech) and speech[first].end <= region.start:
+            first += 1
+        for i in range(first, len(speech)):
+            turn = speech[i]
+            if turn.start >= region.end:
+                break
+            start = max(region.start, turn.start)
+            end = min(region.end, turn.end)
+            if start < end:
+                result.append(OverlapRegion(start, end, region.speaker_count))
+    return result
+
+
 def speaker_count_labels(
     n_frames: int,
     segments: list[Segment],

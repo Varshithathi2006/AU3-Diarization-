@@ -241,6 +241,7 @@ class TestOracleSpeechRegions(unittest.TestCase):
                 "window_s": 1.5,
                 "hop_s": 0.75,
                 "distance_threshold": 0.9,
+                "overlap_regions": [],
             },
         )
 

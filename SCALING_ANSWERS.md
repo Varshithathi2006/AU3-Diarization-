@@ -1,69 +1,37 @@
-# Scaling Questions — AU-3 Diarization
-
-Each answer uses this system's frozen production settings (`window_s = 2.0`, `hop_s = 2.0`, `192`-dim ECAPA embeddings, average-linkage cosine clustering at `0.90`, `44,401`-param TCN VAD, `overlap-tcn-v1`).
+# Scaling answers · AU-3
 
 ## 1. Eight-hour recordings
 
-An 8-hour recording is `8 * 3600 = 28,800 s`. With `window_s = 2.0` and `hop_s = 2.0`, continuous speech produces `28,800 / 2.0 = 14,400` speaker windows (assuming 70% speech activity: `~10,080` windows).
+With my 2-second window and 2-second hop, eight hours of continuous speech gives 8 × 3,600 ÷ 2 = 14,400 windows. A full float64 distance table takes 14,400² × 8 = 1.66 GB. SciPy stores 14,400 × 14,399 ÷ 2 = 103,672,800 unique pairs, about 829 MB before linkage overhead. Actual counts vary because short speech regions get a window, tails can overlap and predicted overlap can remove windows.
 
-`scipy.spatial.distance.pdist` computes a condensed `float64` vector of `N * (N - 1) / 2` distances:
-- At `N = 14,400`: `103,672,800 * 8 B = 829.4 MB` (a full `N x N` matrix is `1.66 GB`).
-- At `N = 10,080`: `50,798,160 * 8 B = 406.4 MB` (`812.8 MB` full).
-
-**How to avoid building it:**
-1. **Merge adjacent windows first** or cluster in **fixed chunks** (e.g., 10-minute blocks of `<= 300` windows, `~360 KB` distance vector each), compute one L2-normalized centroid per local speaker cluster, then run a second global clustering pass only over those centroids (`~48` blocks * `~5` speakers = `240` centroids, `< 230 KB`).
-2. Alternatively, use **online centroid assignment** (cosine similarity against running speaker centroids, creating a new cluster when max similarity `< 1 - 0.90`), which is `O(N * K)` memory (`~11 MB` for `N = 14,400`, `K = 192`).
+I would process 48 ten-minute blocks. At 300 windows per block, distances take 300 × 299 ÷ 2 × 8 = 358,800 bytes. Assuming five local clusters per block, the global pass compares 240 centroids, another 229,440 bytes. I would retain a few clean examples per cluster to check uncertain merges. The risk is that an incorrect local merge hides a rare speaker before the global pass.
 
 ## 2. Live labels
 
-**Decided at once:**
-- Frame-level speech/silence (`vad_tcn.npz`) and overlap (`overlap_tcn.npz`) using a causal or short lookahead buffer (1–2 s).
-- Provisional turn boundaries and tentative speaker IDs by comparing each new `2.0 s` ECAPA embedding against running speaker centroids.
+I can display incoming audio immediately. My current detector normalizes the entire recording and uses future context, so I would switch to running normalization and buffered inference, then recheck validation error. I would show provisional speech activity first and assign a tentative speaker after about two seconds of clean audio plus processing time.
 
-**Must be corrected later:**
-- **Global speaker identity:** early turns may split one person into two IDs until more speech links them, or merge two similar voices until a clean contrast arrives.
-- **Retrospective overlap attribution:** our overlap handler attributes simultaneous speakers from neighboring clean turns (`±4.0 s`), so the second speaker's identity may only become clear *after* the overlap ends.
-- **Per-recording CMVN:** currently computed over the full file; streaming requires a running/exponential moving mean and variance.
-
-**UI presentation:**
-Render live segments as **provisional** (dashed border or muted badge) and **lock** segments once they age past a stabilization window (e.g., 30 s). When re-clustering merges or relabels earlier segments, update their row/color smoothly and show a subtle `"Labels refined"` indicator rather than jumping the scroll position.
+The overlap code looks up to four seconds away for a clean turn. That means an interruption may gain a second label after the next person speaks. I would give each segment a stable ID, mark tentative labels with a dashed border and update the same segment without moving the playback cursor. A 30-second revision buffer holds about 15 continuous windows. I would measure label changes per minute and time to a stable label. A longer buffer allows more corrections but makes users wait longer for certainty.
 
 ## 3. Forty speakers
 
-**What fails first:**
-**Fixed-threshold agglomerative clustering (`distance_threshold = 0.90`) and ECAPA discriminability**, compounded by our `2.0 s` window length.
-1. Single-utterance speakers (`1` window) have noisy embeddings and get **absorbed into the nearest large cluster** (under-clustering) or split off only if far from all 39 others; raising or lowering `0.90` trades false merges for false splits across 40 people.
-2. With 40 participants in one room, short interjections (`< 2.0 s`) and overlaps mix multiple voices into one window, pulling clusters together.
-3. The UI palette currently defines **8 colors** and cycles after 8 speakers.
+I expect speaker grouping to fail first. Forty speakers create 40 × 39 ÷ 2 = 780 possible voice pairs, compared with six for four speakers. A person who speaks once may have just one noisy embedding, especially if their interjection shares a two-second window with another voice.
 
-**How to notice from the output alone (without labels):**
-- **Speaker-count collapse or explosion:** `summarySpeakers` stays around 6–12 for a 40-person meeting, or jumps to 60+ with many 1-segment speakers.
-- **Implausible turn distribution:** one or two dominant `SPEAKER_XX` rows accumulate most of the duration while many speakers have a single 2 s fragment.
-- **High overlap-to-clean ratio** in the overlap track, leaving too few clean windows for clustering.
+I already saw sensitivity on two four-speaker validation excerpts. At a cosine distance cut of 0.85, average linkage returned 10 and 7 labels. At 0.90 it returned 5 and 4. At 0.925 it returned 4 and 3.
+
+From the output I would track the number of labels, the fraction with only one turn, and each label’s share of speaker-time. I would also compare nearby thresholds on validation recordings. Big changes suggest unstable grouping. These are warning signs because a meeting can genuinely have many silent participants. I would preserve uncertain singletons for review, accepting some extra speaker rows.
 
 ## 4. The same people every week
 
-**What to store:**
-- Do **not** store raw audio. Store only an **enrolled speaker profile**: an L2-normalized `192`-dim `float32` ECAPA centroid (`768 B` per person), a running sample count, an anonymous/display ID, and consent metadata.
+With opt-in enrollment, I would keep a pseudonymous ID, model version, consent expiry, clean sample count and a normalized 192-dimensional float32 voice centroid. Forty profiles take 40 × 192 × 4 = 30,720 bytes before metadata. I would keep names separately and discard raw enrollment clips after processing.
 
-**How to match across weeks:**
-- After diarizing a weekly meeting, compute each cluster's clean centroid (excluding `>15%` overlap windows) and match against stored enrolled centroids via **Hungarian / linear-sum assignment** on cosine distance, accepting a match only below a strict verification threshold (e.g., cosine distance `< 0.55`, leaving unknown guests as `SPEAKER_XX`). Update matched centroids with a slow moving average only on high-confidence single-speaker turns.
+I would compare clean meeting clusters with enrolled profiles by cosine distance. I would calibrate an acceptance threshold on separate known and unknown speakers and require a margin over the next candidate. Ambiguous matches stay anonymous. Only confirmed clean turns update a profile, because one wrong update can spread across 52 meetings.
 
-**Privacy risks:**
-- **Voiceprints are biometric PII** (GDPR/DPDP): embeddings can re-identify individuals and reconstruct speaker presence/attendance logs even without audio.
-- **Embedding inversion risk:** neural embeddings can leak gender, age, health/accent traits, or partially reconstruct voice characteristics.
-- **Mitigations:** explicit opt-in consent, encryption at rest, per-workspace retention TTLs, and hard deletion on request.
+Even small voice profiles can identify people and reveal attendance. I would encrypt them, restrict access by workspace, audit lookups, support deletion and prohibit cross-customer matching. The cost of conservative matching is more requests for confirmation.
 
 ## 5. Air-gapped site
 
-**What tries to download at startup/build:**
-1. **`Dockerfile` build:** `pip install` from PyPI/PyTorch wheels and `EncoderClassifier.from_hparams(source="speechbrain/spkrec-ecapa-voxceleb", ...)` from Hugging Face Hub.
-2. **Runtime fallback in `src/au3/speaker.py`:** if `AU3_SPEAKER_MODEL_DIR` is missing `hyperparams.yaml`, `_load()` tries to download `speechbrain/spkrec-ecapa-voxceleb` from Hugging Face.
-3. **`scripts/download_data.py`:** fetches AMI Parquet files (training/eval only, not needed at runtime).
+The Docker build pulls the Python base image, installs packages and downloads the pinned SpeechBrain ECAPA model. At startup the health check loads ECAPA. If local files are missing, the loader can fall back to Hugging Face. The AMI download script is only for training and evaluation.
 
-**How to package for air-gapped deployment:**
-- Pre-build the Docker image on a connected build machine with `AU3_SPEAKER_MODEL_DIR=/opt/speechbrain` baked in (already done in `Dockerfile`), export via `docker save -o au3.tar`, verify checksums, and load on-site with `docker load -i au3.tar`. Set `HF_HUB_OFFLINE=1` so SpeechBrain never attempts outbound DNS/HTTP.
+I would build and sign the image on a connected machine, include both TCN checkpoints, speaker settings, ECAPA weights and all linked cache files, then transfer it through approved media. I would configure both services to use the imported image, disable builds and pulls, enable offline mode and fail readiness if assets are missing. I would test a cold start with outbound traffic blocked.
 
-**Investigating wrong-label complaints without hearing audio:**
-- Log **non-audio diagnostics per job**: VAD probability histogram, overlap-frame percentage, number of clean vs. excluded windows, pairwise cluster distance distribution, cluster sizes, and segment-length histogram.
-- This distinguishes **VAD failure** (0% speech or 100% speech on noise), **overlap saturation**, and **clustering threshold drift** without ever exporting audio.
+For a complaint, an on-site operator could inspect the affected time range, speech probabilities, overlap estimates, clean-window counts, clustering distances and model version. I would compare against an earlier build locally. No audio, embeddings or logs leave the site. Diagnostics can narrow the cause, but confirming identity may still require local human review.

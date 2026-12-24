@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="604" viewBox="0 0 1100 604">
+<rect width="100%" height="100%" fill="white"/>
+<text x="12" y="22" font-family="sans-serif" font-size="16">test-meeting-1: truth vs output, first 60s</text>
+<line x1="130.0" y1="44" x2="130.0" y2="596" stroke="#e5e5e5"/>
+<text x="130.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="10">0s</text>
+<line x1="288.3" y1="44" x2="288.3" y2="596" stroke="#e5e5e5"/>
+<text x="288.3" y="39" text-anchor="middle" font-family="sans-serif" font-size="10">10s</text>
+<line x1="446.7" y1="44" x2="446.7" y2="596" stroke="#e5e5e5"/>
+<text x="446.7" y="39" text-anchor="middle" font-family="sans-serif" font-size="10">20s</text>
+<line x1="605.0" y1="44" x2="605.0" y2="596" stroke="#e5e5e5"/>
+<text x="605.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="10">30s</text>
+<line x1="763.3" y1="44" x2="763.3" y2="596" stroke="#e5e5e5"/>
+<text x="763.3" y="39" text-anchor="middle" font-family="sans-serif" font-size="10">40s</text>
+<line x1="921.7" y1="44" x2="921.7" y2="596" stroke="#e5e5e5"/>
+<text x="921.7" y="39" text-anchor="middle" font-family="sans-serif" font-size="10">50s</text>
+<line x1="1080.0" y1="44" x2="1080.0" y2="596" stroke="#e5e5e5"/>
+<text x="1080.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="10">60s</text>
+<text x="12" y="66" font-family="sans-serif" font-size="14" font-weight="bold">Truth</text>
+<text x="12" y="93" font-family="sans-serif" font-size="12">FEO070</text>
+<line x1="130" y1="96" x2="1090" y2="96" stroke="#ddd"/>
+<rect x="513.6" y="80" width="67.8" height="16" rx="3" fill="#4e79a7"/>
+<rect x="700.5" y="80" width="7.0" height="16" rx="3" fill="#4e79a7"/>
+<rect x="794.8" y="80" width="27.6" height="16" rx="3" fill="#4e79a7"/>
+<rect x="855.3" y="80" width="18.2" height="16" rx="3" fill="#4e79a7"/>
+<rect x="1059.9" y="80" width="3.2" height="16" rx="3" fill="#4e79a7"/>
+<text x="12" y="121" font-family="sans-serif" font-size="12">FEO072</text>
+<line x1="130" y1="124" x2="1090" y2="124" stroke="#ddd"/>
+<rect x="200.9" y="108" width="1.9" height="16" rx="3" fill="#f28e2b"/>
+<rect x="759.5" y="108" width="2.5" height="16" rx="3" fill="#f28e2b"/>
+<text x="12" y="149" font-family="sans-serif" font-size="12">MEE071</text>
+<line x1="130" y1="152" x2="1090" y2="152" stroke="#ddd"/>
+<rect x="393.5" y="136" width="4.4" height="16" rx="3" fill="#59a14f"/>
+<rect x="716.3" y="136" width="17.7" height="16" rx="3" fill="#59a14f"/>
+<text x="12" y="177" font-family="sans-serif" font-size="12">MEE073</text>
+<line x1="130" y1="180" x2="1090" y2="180" stroke="#ddd"/>
+<rect x="206.5" y="164" width="1.9" height="16" rx="3" fill="#e15759"/>
+<rect x="590.1" y="164" width="3.6" height="16" rx="3" fill="#e15759"/>
+<rect x="646.0" y="164" width="7.8" height="16" rx="3" fill="#e15759"/>
+<rect x="748.0" y="164" width="75.7" height="16" rx="3" fill="#e15759"/>
+<rect x="841.7" y="164" width="18.5" height="16" rx="3" fill="#e15759"/>
+<rect x="894.4" y="164" width="185.6" height="16" rx="3" fill="#e15759"/>
+<text x="12" y="205" font-family="sans-serif" font-size="12">SPEAKER_00</text>
+<line x1="130" y1="208" x2="1090" y2="208" stroke="#ddd"/>
+<text x="12" y="233" font-family="sans-serif" font-size="12">SPEAKER_01</text>
+<line x1="130" y1="236" x2="1090" y2="236" stroke="#ddd"/>
+<text x="12" y="261" font-family="sans-serif" font-size="12">SPEAKER_02</text>
+<line x1="130" y1="264" x2="1090" y2="264" stroke="#ddd"/>
+<text x="12" y="289" font-family="sans-serif" font-size="12">SPEAKER_03</text>
+<line x1="130" y1="292" x2="1090" y2="292" stroke="#ddd"/>
+<text x="12" y="318" font-family="sans-serif" font-size="14" font-weight="bold">Output</text>
+<text x="12" y="345" font-family="sans-serif" font-size="12">FEO070</text>
+<line x1="130" y1="348" x2="1090" y2="348" stroke="#ddd"/>
+<text x="12" y="373" font-family="sans-serif" font-size="12">FEO072</text>
+<line x1="130" y1="376" x2="1090" y2="376" stroke="#ddd"/>
+<text x="12" y="401" font-family="sans-serif" font-size="12">MEE071</text>
+<line x1="130" y1="404" x2="1090" y2="404" stroke="#ddd"/>
+<text x="12" y="429" font-family="sans-serif" font-size="12">MEE073</text>
+<line x1="130" y1="432" x2="1090" y2="432" stroke="#ddd"/>
+<text x="12" y="457" font-family="sans-serif" font-size="12">SPEAKER_00</text>
+<line x1="130" y1="460" x2="1090" y2="460" stroke="#ddd"/>
+<rect x="171.6" y="444" width="42.5" height="16" rx="3" fill="#b07aa1"/>
+<rect x="232.1" y="444" width="28.4" height="16" rx="3" fill="#b07aa1"/>
+<rect x="557.8" y="444" width="1.6" height="16" rx="3" fill="#b07aa1"/>
+<rect x="589.6" y="444" width="8.8" height="16" rx="3" fill="#b07aa1"/>
+<rect x="608.6" y="444" width="77.2" height="16" rx="3" fill="#b07aa1"/>
+<rect x="705.5" y="444" width="78.3" height="16" rx="3" fill="#b07aa1"/>
+<rect x="799.4" y="444" width="21.5" height="16" rx="3" fill="#b07aa1"/>
+<rect x="849.1" y="444" width="16.6" height="16" rx="3" fill="#b07aa1"/>
+<rect x="868.8" y="444" width="8.6" height="16" rx="3" fill="#b07aa1"/>
+<text x="12" y="485" font-family="sans-serif" font-size="12">SPEAKER_01</text>
+<line x1="130" y1="488" x2="1090" y2="488" stroke="#ddd"/>
+<rect x="269.5" y="472" width="29.7" height="16" rx="3" fill="#76b7b2"/>
+<text x="12" y="513" font-family="sans-serif" font-size="12">SPEAKER_02</text>
+<line x1="130" y1="516" x2="1090" y2="516" stroke="#ddd"/>
+<rect x="393.3" y="500" width="37.3" height="16" rx="3" fill="#edc949"/>
+<rect x="505.2" y="500" width="6.9" height="16" rx="3" fill="#edc949"/>
+<rect x="557.8" y="500" width="12.0" height="16" rx="3" fill="#edc949"/>
+<rect x="589.6" y="500" width="8.8" height="16" rx="3" fill="#edc949"/>
+<rect x="613.4" y="500" width="3.0" height="16" rx="3" fill="#edc949"/>
+<rect x="618.3" y="500" width="1.4" height="16" rx="3" fill="#edc949"/>
+<rect x="623.2" y="500" width="6.6" height="16" rx="3" fill="#edc949"/>
+<rect x="1070.5" y="500" width="9.5" height="16" rx="3" fill="#edc949"/>
+<text x="12" y="541" font-family="sans-serif" font-size="12">SPEAKER_03</text>
+<line x1="130" y1="544" x2="1090" y2="544" stroke="#ddd"/>
+<rect x="802.0" y="528" width="15.7" height="16" rx="3" fill="#af7aa1"/>
+<rect x="819.1" y="528" width="1.8" height="16" rx="3" fill="#af7aa1"/>
+<rect x="844.9" y="528" width="32.5" height="16" rx="3" fill="#af7aa1"/>
+<rect x="892.2" y="528" width="60.9" height="16" rx="3" fill="#af7aa1"/>
+<rect x="968.1" y="528" width="6.3" height="16" rx="3" fill="#af7aa1"/>
+<rect x="997.5" y="528" width="12.4" height="16" rx="3" fill="#af7aa1"/>
+<rect x="1022.2" y="528" width="33.5" height="16" rx="3" fill="#af7aa1"/>
+</svg>

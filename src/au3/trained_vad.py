@@ -1,13 +1,6 @@
 """Trained speech detector: small dilated TCN, numpy inference.
 
-Training happens in PyTorch (``scripts/train_vad.py``), but the product
-does not ship PyTorch: the trained weights are exported to a small
-``.npz`` file and the forward pass below is plain numpy. That keeps the
-Docker image at "python + numpy" instead of adding the several-hundred
-MB CPU PyTorch build, and the model is small enough that numpy matrix
-multiplication is easily fast enough on a laptop CPU. A unit test
-checks this forward pass against a hand-computed convolution, and the
-training script checks numpy-vs-PyTorch outputs match before export.
+The VAD runs with NumPy weights exported from PyTorch. ECAPA uses CPU PyTorch.
 
 Architecture (chosen for ~2 hours of training audio from 4 meetings --
 a bigger model would mostly memorise those speakers/rooms):
@@ -35,6 +28,10 @@ import numpy as np
 from .features import FeatureConfig, log_mel
 from .types import Segment
 from .vad import VadConfig, post_process_segments
+
+# Calibrated on independent clips from TS3004d and ES2011c.
+UPLOAD_THRESHOLD = 0.95
+UPLOAD_LIMIT_S = 180
 
 # Architecture constants; the training script imports these so the
 # exported weights and this forward pass cannot drift apart.
@@ -136,6 +133,8 @@ class TrainedVad:
             return []
         probs = self.probabilities(x, self.feature_config.sample_rate)
         duration_s = x.size / self.feature_config.sample_rate
+        if threshold is None and duration_s <= UPLOAD_LIMIT_S:
+            threshold = UPLOAD_THRESHOLD
         return probabilities_to_segments(
             probs,
             duration_s,
