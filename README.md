@@ -30,7 +30,7 @@ On 18 validation clips, raising the speech threshold from 0.60 to 0.95 reduced b
 
 ### Three AMI test meetings · first 180 seconds each
 
-Measured on a 10-core Apple M5 with 16 GB RAM using CPU inference. DER uses optimal label matching, excludes ±0.25 seconds around reference boundaries and counts overlapping speakers separately. Pooled rates use summed speaker-seconds. The oracle replaces only the speech mask with reference speech activity.
+CPU: 12th Gen Intel(R) Core(TM) i5-12450H (12 logical processors) 15.68 GB total physical memory (16 GB). DER uses optimal label matching, excludes ±0.25 seconds around reference boundaries and counts overlapping speakers separately. Pooled rates use summed speaker-seconds. The oracle replaces only the speech mask with reference speech activity.
 
 | Meeting | Run | Missed speech | False alarm | Speaker confusion | Total error rate |
 |---|---|---:|---:|---:|---:|
